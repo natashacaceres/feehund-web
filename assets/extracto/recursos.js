@@ -5,7 +5,7 @@
 //   ACTUALIZAR_RECURSOS=1 node --test tests/unit/worker-montaje.test.mjs
 // La versión es una huella de todos los archivos de las listas: cambia en cuanto cambia cualquiera de ellos.
 globalThis.RECURSOS_EXTRACTO = {
-  version: 'b655432ffc2e',
+  version: '26d6f5edce20',
   // Página, fuentes, motor, núcleo, lectores y textos: se guardan al instalar.
   PAGINA: [
     '/extracto/',
@@ -97,7 +97,6 @@ globalThis.RECURSOS_EXTRACTO = {
     '/assets/img/feehund-perro-olfatea.webp?v=202611111722',
     '/assets/img/feehund-perro-reojo.png',
     '/assets/img/feehund-perro.webp?v=202611111722',
-    '/data/bancos-descarga.json',
     '/extracto/dev/dev.css',
     '/extracto/dev/dev.js',
     '/manifest.webmanifest',
