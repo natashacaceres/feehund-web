@@ -158,6 +158,7 @@
   })();
 
   async function analyze(entrada) {
+    const sumando = propio && Boolean(actual); // añadir meses a un resultado propio: la misma persona, no se cuenta otra vez
     entradaActual = entrada;
     msg($("xErr"), ""); msg($("xMsg"), ""); show("load"); barraCarga.empezar();
     const t0 = Date.now();
@@ -216,7 +217,7 @@
     render(r, cobros); show("res");
     const bShare = $("xShare"); if (bShare) bShare.hidden = !personalidad();
     propio = !(entrada && entrada.deEjemplo);
-    if (propio) contar("resultado");
+    if (propio && !sumando) contar("resultado");
     // Etiqueta «Ejemplo» (#xEjemplo, de Design): solo cuando lo leído es el extracto inventado de ejemplo
     const ej = $("xEjemplo"); if (ej) ej.hidden = !(entrada && entrada.deEjemplo);
     const h = $("xResH"); if (h) h.focus({ preventScroll: true });
@@ -225,7 +226,7 @@
   // Volver con el código de Feehund (o de pagar): pinta un resultado guardado, sin leer nada ni volver a preguntar
   window.FeehundMostrar = (r) => {
     if (!r || !r.cobros) return false;
-    actual = r; propio = true;
+    actual = r; propio = true; entradaActual = null; // con el código guardado no están los archivos: no sale «Añadir más meses»
     const cobros = (r.cobros || []).filter((c) => c.estado === "seguro" || c.estado === "posible");
     setTimeout(() => document.dispatchEvent(new CustomEvent("fh-resultado", { detail: r })), 0);
     render(r, cobros); show("res");
@@ -269,7 +270,16 @@
     for (const m of movs) lineas.push([fechaES(m.fecha), String(m.concepto || "").replace(/[;\r\n]+/g, " ").trim(), num(m.importe), num(m.saldo)].join(";"));
     return lineas.join("\n") + "\n";
   }
+  // Lo que ya leyó la IA en esta pestaña (solo en memoria): al añadir meses no se vuelve a pagar la lectura del mismo archivo
+  const cacheIA = new Map();
   async function movimientosConIA(f, cual) {
+    const clave = cual + "|" + f.name + "|" + f.size + "|" + f.lastModified;
+    if (cacheIA.has(clave)) return cacheIA.get(clave);
+    const movs = await movimientosConIAFetch(f, cual);
+    cacheIA.set(clave, movs);
+    return movs;
+  }
+  async function movimientosConIAFetch(f, cual) {
     const res = await fetch(ROOT + "api/leer" + (cual === "preciso" ? "?modelo=preciso" : ""), { method: "POST", body: f, headers: { "content-type": tipoIA(f) }, credentials: "omit", cache: "no-store" });
     if (!res.ok || !res.body || !/event-stream/.test(res.headers.get("content-type") || "")) throw new Error("lectura con IA: " + res.status);
     const lector = res.body.getReader(), dec = new TextDecoder();
@@ -356,7 +366,7 @@
   const TRES = Boolean($("xHacer"));
   const T3 = {
     es: { meses: (n) => (n === 1 ? "1 mes leído" : n + " meses leídos"), calc: (x) => x + " al año", cifraL: "Pagas al mes en cosas que se repiten",
-      fRevisar: "Lo he revisado todo.", fNada: "Nada que reclamar. Lo he mirado dos veces, por si acaso.", fPoco: (n) => "Con " + (n === 1 ? "1 mes" : n + " meses") + " veo poco. Con 6 o más, lo veo todo.",
+      fRevisar: "Lo he revisado todo.", fNada: "Nada que reclamar. Lo he mirado dos veces, por si acaso.", fPoco: (n) => "Con " + (n === 1 ? "1 mes" : n + " meses") + " veo poco. Mejor 3 o más.", masMeses: "Añadir más meses",
       difT: "Suscripción o recibo", dif: "Suscripción: la eliges y te das de baja cuando quieras, como Netflix o el gimnasio. Recibo: luz, agua, teléfono o internet; cambia según lo que gastas.",
       escRecibo: (x, n) => x + " se te escaparon en " + n + (n === 1 ? " recibo más alto de lo normal" : " recibos más altos de lo normal"),
       escDoble: (x, n) => x + " se te escaparon en " + (n === 1 ? "un posible cobro repetido" : n + " posibles cobros repetidos"),
@@ -374,7 +384,7 @@
       comT: (x) => "Comisiones del banco: " + x, comL: "Cobradas en este extracto", comLR: "Puedes pedir que te la devuelvan",
       subT: (x, a) => x + ": " + a + " al mes", subL: "Tu suscripción más cara" },
     ca: { meses: (n) => (n === 1 ? "1 mes llegit" : n + " mesos llegits"), calc: (x) => x + " l'any", cifraL: "Pagues al mes en coses que es repeteixen",
-      fRevisar: "Ho he revisat tot.", fNada: "Res a reclamar. Ho he mirat dues vegades, per si de cas.", fPoco: (n) => "Amb " + (n === 1 ? "1 mes" : n + " mesos") + " veig poc. Amb 6 o més, ho veig tot.",
+      fRevisar: "Ho he revisat tot.", fNada: "Res a reclamar. Ho he mirat dues vegades, per si de cas.", fPoco: (n) => "Amb " + (n === 1 ? "1 mes" : n + " mesos") + " veig poc. Millor 3 o més.", masMeses: "Afegir més mesos",
       difT: "Subscripció o rebut", dif: "Subscripció: la tries i et dones de baixa quan vulguis, com Netflix o el gimnàs. Rebut: llum, aigua, telèfon o internet; canvia segons el que gastes.",
       escRecibo: (x, n) => x + " se t'han escapat en " + n + (n === 1 ? " rebut més alt del normal" : " rebuts més alts del normal"),
       escDoble: (x, n) => x + " se t'han escapat en " + (n === 1 ? "un possible cobrament repetit" : n + " possibles cobraments repetits"),
@@ -392,7 +402,7 @@
       comT: (x) => "Comissions del banc: " + x, comL: "Cobrades en aquest extracte", comLR: "Pots demanar que te la retornin",
       subT: (x, a) => x + ": " + a + " al mes", subL: "La teva subscripció més cara" },
     en: { meses: (n) => (n === 1 ? "1 month read" : n + " months read"), calc: (x) => x + " a year", cifraL: "You pay each month in things that repeat",
-      fRevisar: "I've checked everything.", fNada: "Nothing to claim. I checked twice, just in case.", fPoco: (n) => "With " + (n === 1 ? "1 month" : n + " months") + " I see little. With 6 or more, I see it all.",
+      fRevisar: "I've checked everything.", fNada: "Nothing to claim. I checked twice, just in case.", fPoco: (n) => "With " + (n === 1 ? "1 month" : n + " months") + " I see little. 3 or more is better.", masMeses: "Add more months",
       difT: "Subscription or bill", dif: "Subscription: you choose it and can cancel any time, like Netflix or the gym. Bill: electricity, water, phone or internet; it changes with what you use.",
       escRecibo: (x, n) => x + " slipped away on " + n + (n === 1 ? " bill higher than usual" : " bills higher than usual"),
       escDoble: (x, n) => x + " slipped away on " + (n === 1 ? "a possible repeat charge" : n + " possible repeat charges"),
@@ -518,8 +528,12 @@
     // ---- 1. La respuesta ----
     $("xMeses").textContent = T3.meses(meses);
     // «algo que revisar»: lo que se escapó o falta el extracto de la tarjeta (la suscripción más cara es solo una idea)
-    const frase = meses < 3 ? T3.fPoco(meses) : escapo > 0 || acciones.some((a) => a.p < 5) ? T3.fRevisar : T3.fNada;
+    // si un archivo no se ha podido leer y los demás sí, lo dice el perro con el texto del motor
+    const mal = (r.errores || []).find((e) => e.archivo && e.texto);
+    const frase = mal ? mal.texto : meses < 3 ? T3.fPoco(meses) : escapo > 0 || acciones.some((a) => a.p < 5) ? T3.fRevisar : T3.fNada;
     $("xFrase").textContent = frase;
+    // «Añadir más meses» bajo la frase: solo con menos de 3 meses, archivos propios en la lista y sin ser el ejemplo
+    if ($("xMasMeses")) $("xMasMeses").hidden = !(meses < 3 && bandeja && bandeja.total > 0 && entradaActual && !entradaActual.deEjemplo);
     const cifra = $("xCifra");
     // la cifra grande es lo de cada mes; el año, al lado y pequeño, solo para ver el impacto (20 nov 2026)
     const alMes = Math.round(total / 12);
@@ -964,7 +978,7 @@
         const top = el("div", "dq-top"); const img = el("img", "dq-perro"); img.src = ROOT + "assets/img/feehund-perro-olfatea.webp"; img.alt = ""; img.width = 56; img.height = 56;
         top.appendChild(img); top.appendChild(el("p", "dq-t", T.titulo)); c.appendChild(top);
         const barra = el("div", "dq-bar"); const lleno = el("i"); lleno.style.width = Math.round((i / faltan.length) * 100) + "%"; barra.appendChild(lleno); c.appendChild(barra);
-        setTimeout(() => { lleno.style.width = Math.round(((i + 0.5) / faltan.length) * 100) + "%"; }, 30);
+        setTimeout(() => { lleno.style.width = Math.round(((i + 1) / faltan.length) * 100) + "%"; }, 30);
         c.appendChild(el("p", "dq-n", T.de(i + 1, faltan.length)));
         c.appendChild(el("p", "dq-q", T.que));
         c.appendChild(el("p", "dq-nom", x.nombre));
@@ -1271,8 +1285,26 @@
   // Si no carga, se lee en el momento, como antes.
   let bandeja = null;
   const bandejaP = import(new URL(ROOT + "assets/extracto/bandeja.js", location.href).href)
-    .then((b) => (bandeja = b.crearBandeja({ zona: drop, boton: $("xPick"), idioma: LANG, alLeer: (e) => { contrasenas = {}; analyze(e); } })));
+    .then((b) => (bandeja = b.crearBandeja({ zona: drop, boton: $("xPick"), idioma: LANG, alLeer: (e) => analyze(e) })));
   const anadir = (x) => { msg($("xErr"), ""); bandejaP.then((b) => b.anadir(x), () => { contrasenas = {}; analyze(x); }); };
+  // «Añadir más meses» (debajo de la frase del perro): abre el selector desde el resultado. Si se cancela no pasa nada;
+  // si se eligen archivos, se suman a la lista de la bandeja y se vuelve a la subida para pulsar «Leer»
+  const perro = document.querySelector("#xRes .r3-perro");
+  if (perro) {
+    const mas = document.createElement("button");
+    mas.type = "button"; mas.className = "r3-link"; mas.id = "xMasMeses"; mas.hidden = true; mas.textContent = T3.masMeses;
+    perro.insertAdjacentElement("afterend", mas);
+    const masInp = document.createElement("input");
+    masInp.type = "file"; masInp.className = "sr"; masInp.tabIndex = -1; masInp.setAttribute("aria-hidden", "true");
+    masInp.accept = input.accept; masInp.multiple = true;
+    $("xRes").appendChild(masInp);
+    mas.addEventListener("click", () => masInp.click());
+    masInp.addEventListener("change", () => {
+      const fs = archivos(masInp.files); masInp.value = "";
+      if (!fs.length) return;
+      anadir(fs); show("up");
+    });
+  }
   $("xPick").addEventListener("click", () => input.click());
   input.addEventListener("change", () => { const fs = archivos(input.files); if (fs.length) anadir(fs); input.value = ""; });
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
@@ -1316,11 +1348,18 @@
     lista.hidden = !lista.hidden; $("xBuena").setAttribute("aria-expanded", String(!lista.hidden));
   });
   if ($("xMasExtractos")) $("xMasExtractos").addEventListener("click", anadirTarjeta);
+  // Volver desde la subida con un resultado ya leído: vuelve a ese resultado (assets/atras.js)
+  window.FeehundVolverAlResultado = () => {
+    if (!actual) return false;
+    show("res");
+    const h = $("xResH"); if (h) h.focus({ preventScroll: true });
+    return true;
+  };
   contar("abre");
   const btnIcs = $("xIcs"); if (btnIcs) btnIcs.addEventListener("click", () => ics().catch(() => {}));
   $("xAgain").addEventListener("click", () => {
-    actual = null; entradaActual = null; contrasenas = {}; propio = false;
-    limpiar(); msg($("xMsg"), ""); if (bandeja) bandeja.vaciar();
+    actual = null; entradaActual = null; propio = false; // la lista y las contraseñas se quedan: Volver no borra lo elegido
+    limpiar(); msg($("xMsg"), "");
     motor().then((m) => m.olvidar()).catch(() => {});
     show("up");
   });

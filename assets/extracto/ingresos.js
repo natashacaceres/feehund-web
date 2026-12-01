@@ -621,7 +621,7 @@
   }
 
   // ---------- Pestañas: Balance · Gastos · Ingresos arriba; Resumen / Gráficas dentro de cada una ----------
-  let I = null, actual = "b", refrescar = () => {};
+  let I = null, actual = "b", refrescar = () => {}, elegirM = () => {};
   function panel(id, sub) {
     const box = el("div", "pg-in"); box.id = id;
     const tabs = el("div", "pg-tabs pg-tabs--sub"); tabs.setAttribute("role", "tablist");
@@ -643,7 +643,7 @@
       tabsG.before(main);
       bal = panel("pgBal", (g, box) => (g ? graficasBal(box) : resumenBal(box)));
       inn = panel("pgIn", (g, box) => (g ? graficas(box, I) : resumen(box, I)));
-      main.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; elegir(b.dataset.m); main.scrollIntoView({ block: "start", behavior: "smooth" }); });
+      main.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; elegirM(b.dataset.m); main.scrollIntoView({ block: "start", behavior: "smooth" }); });
     }
     let antes = null;
     const elegir = (m) => {
@@ -663,6 +663,7 @@
       (m === "b" ? bal : inn).ver(false);
     };
     refrescar = () => { if (actual === "b") bal.ver(!!bal.g); };
+    elegirM = elegir; // las pestañas usan el de esta lectura: si no, tras leer otra vez Gastos se quedaba vacío
     elegir("b"); // cada lectura nueva empieza en Balance
   }
 
