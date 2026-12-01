@@ -1,6 +1,8 @@
 /* «¿Cómo lo descargo de mi banco?»: buscador de bancos con los pasos comprobados de cada uno.
    Datos: /data/bancos-descarga.json (lo genera investigacion/descargas/herramientas/comprobar.py; solo pasos cuyos
-   botones aparecen tal cual en la ayuda oficial del banco). Sin pasos comprobados, se remite a la guía general. */
+   botones aparecen tal cual en la ayuda oficial del banco). Sin pasos comprobados, se remite a la guía general.
+   El JSON trae los pasos en castellano (pasos) y en catalán e inglés (ca, en), y también nota_ca, nota_en, n_ca y n_en:
+   cada página usa los de su idioma, con los botones entre «» igual que en castellano. */
 (function () {
   "use strict";
   const caja = document.getElementById("xBk"); if (!caja) return;
@@ -8,7 +10,7 @@
   const TX = {
     es: { app: "En la app", web: "En la web", fmt: (f) => "Se descarga en " + f + ".", meses: (n) => n === 1 ? "Cada archivo es de un mes." : "Hasta " + n + " meses.", rev: (b, f) => "Comprobado el " + f + " con la ayuda oficial de " + b + ".", sin: (b) => "Todavía no tenemos comprobados los pasos de " + b + ".", otro: "Cambiar de banco", cerrarX: "Borrar y cerrar", nada: "No lo tenemos todavía.", o: " o ", sinApp: "No tenemos los pasos de la app." },
     ca: { app: "A l'app", web: "Al web", fmt: (f) => "Es descarrega en " + f + ".", meses: (n) => n === 1 ? "Cada fitxer és d'un mes." : "Fins a " + n + " mesos.", rev: (b, f) => "Comprovat el " + f + " amb l'ajuda oficial de " + b + ".", sin: (b) => "Encara no tenim comprovats els passos de " + b + ".", otro: "Canviar de banc", cerrarX: "Esborrar i tancar", nada: "Encara no el tenim.", o: " o ", sinApp: "No tenim els passos de l'app." },
-    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help (steps in Spanish).", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or ", sinApp: "We don't have the app steps." },
+    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help.", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or ", sinApp: "We don't have the app steps." },
   }[L];
   const general = document.getElementById("xBkGeneral"), etiqueta = caja.querySelector(".bk-l"), q = document.getElementById("xBkQ"), lista = document.getElementById("xBkLista"), pasos = document.getElementById("xBkPasos");
   const raiz = (document.currentScript && document.currentScript.dataset.root) || "../";
@@ -91,11 +93,11 @@
     const h = el("h3", "bk-h"); h.appendChild(icono(b, "bk-ico")); h.appendChild(el("span", "", b.n)); pasos.appendChild(h);
     let alguno = false;
     for (const canal of ["app", "web"]) {
-      const c = b[canal]; if (!c) continue;
+      const c = b[canal]; const lp = c && (L === "es" ? c.pasos : c[L]); if (!lp) continue;
       alguno = true;
       pasos.appendChild(el("h4", "bk-c", TX[canal]));
       const ol = el("ol", "bk-ol");
-      for (const p of c.pasos) ol.appendChild(el("li", "", p));
+      for (const p of lp) ol.appendChild(el("li", "", p));
       pasos.appendChild(ol);
       const extra = [];
       if (c.formatos && c.formatos.length) extra.push(TX.fmt(c.formatos.join(TX.o)));
@@ -105,8 +107,9 @@
     // En el móvil, si solo hay pasos de la web, se dice que no tenemos los de la app (se apaga sola cuando existan)
     if (b.web && !b.app) pasos.appendChild(el("p", "bk-x x-mov", TX.sinApp));
     // Lo que el banco no permite o su límite importante (comprobado en su fuente oficial)
-    if (b.nota) pasos.appendChild(el("p", "bk-nota", b.nota));
-    if (alguno || b.nota) pasos.appendChild(el("p", "bk-rev", TX.rev(b.n, fecha(b.revisado))));
+    const nota = L === "es" ? b.nota : b["nota_" + L];
+    if (nota) pasos.appendChild(el("p", "bk-nota", nota));
+    if (alguno || nota) pasos.appendChild(el("p", "bk-rev", TX.rev(b.n, fecha(b.revisado))));
     else { pasos.appendChild(el("p", "bk-x", TX.sin(b.n))); if (general) pasos.appendChild(el("p", "bk-x", general.textContent)); }
     const otro = el("button", "bk-otro", TX.otro); otro.type = "button";
     otro.addEventListener("click", () => { q.value = ""; delete q.dataset.elegido; logoEnBuscador(null); q.hidden = false; if (etiqueta) etiqueta.hidden = false; pasos.hidden = true; q.focus(); pintarLista(); });
@@ -120,6 +123,8 @@
   // se pide desde el <head> (preload) para que el buscador esté listo nada más abrir la página
   fetch(raiz + "data/bancos-descarga.json").then((r) => r.ok ? r.json() : []).then((d) => {
     bancos = d || []; if (!bancos.length) { caja.hidden = true; return; }
+    // el nombre en el idioma de la página (lista, buscador, título y «Comprovat»), si lo tiene
+    if (L !== "es") for (const x of bancos) if (x["n_" + L]) x.n = x["n_" + L];
     montar();
     q.setAttribute("role", "combobox"); q.setAttribute("aria-controls", "xBkLista"); q.setAttribute("aria-expanded", "false");
     lista.setAttribute("role", "listbox");
