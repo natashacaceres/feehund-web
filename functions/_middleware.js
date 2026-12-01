@@ -43,7 +43,7 @@ export async function onRequest(context) {
 // de la propia página y antes se comprueba que existe. Nunca a robots ni con parámetros que no estén en PARAM_OK
 // (así la vuelta del pago, ?pregunta=ok y similares no se tocan). Lo que se elige con el selector se guarda un año
 // en la cookie nc-lang y siempre manda: solo se escribe cuando se pasa de una página a otra de distinto idioma.
-const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|discord|lighthouse|inspectiontool|headless/i;
+const ROBOT = /(?<!cu)bot|crawl|spider|slurp|facebookexternalhit|whatsapp|discord|lighthouse|inspectiontool|headless/i;
 const PARAM_OK = /^(utm_[a-z]+|fbclid|gclid|igshid|amigo)$/;
 const lenguaRuta = (p) => (/^\/ca(\/|$)/.test(p) ? "ca" : /^\/en(\/|$)/.test(p) ? "en" : "es");
 
@@ -56,7 +56,7 @@ async function idiomaDelMovil(context, url) {
   const aqui = lenguaRuta(url.pathname);
   if (refRuta !== null || sfs === "same-origin" || sfs === "same-site") {
     const res = await context.next();
-    if (refRuta === null || lenguaRuta(refRuta) === aqui || (res.status !== 200 && res.status !== 304)) return res;
+    if (refRuta === null || lenguaRuta(refRuta) === aqui || (res.status !== 200 && res.status !== 304) || (res.status === 200 && !(res.headers.get("Content-Type") || "").includes("text/html"))) return res;
     const out = new Response(res.body, res);
     out.headers.append("Set-Cookie", "nc-lang=" + aqui + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly");
     return out;

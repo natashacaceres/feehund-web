@@ -302,9 +302,9 @@ function iniciarUI(){
       acTarifaT: n => "Change plan with " + n, acTarifaP: n => ["Ask " + n + " in writing to change your plan.", "Keep their reply."],
       acRebajaT: n => n ? "Ask " + n + " for a lower rate" : "Ask for a lower rate", acRebajaL: "Asking costs nothing", acRebajaP: "To lower what they charge you out of every €100.",
       acPedirB: "What to ask", acPasosB: "See steps", guia: "/en/cancel/",
-      acFalta: { pagado: ["Find what your bank charged you", "It's on your statement or account"], perm: ["Check your minimum term", "It's in your card machine contract"],
+      acFalta: { pagado: ["Find what your bank charged you", "It's on your summary or account"], perm: ["Check your minimum term", "It's in your card machine contract"],
         iva: ["Ask if you reclaim VAT", "Your accountant will know"], caja: ["Check if your till is linked", "Ask whoever sold it to you"] },
-      acMezcla: ["Split your sales by card", "Your bank can give you the breakdown"], acFlojo: ["Check your quietest month", "Look at that month's statement"],
+      acMezcla: ["Split your sales by card", "Your bank can give you the breakdown"], acFlojo: ["Check your quietest month", "Look at that month's summary"],
       contestar: "Answer",
       barHoy: "You, today", barMedia: "Bank average, fee only", barNueva: "Recommended rate, at most",
       buena2: x => "In 2 years you save at least " + x + ".", buenaMedia: "You pay less than the bank average.",
@@ -545,7 +545,8 @@ function iniciarUI(){
     acc.slice(0, 3).forEach((a, i) => {
       const li = el("li", "r3-ac");
       if (a.logo) { const ic = el("img", "r3-ac-logo"); ic.alt = ""; ic.width = 40; ic.height = 40; ic.decoding = "async"; ic.src = a.logo; ic.addEventListener("error", () => ic.remove()); li.appendChild(ic); }
-      const m = el("div", "r3-ac-m"); m.appendChild(el("p", "r3-ac-t", a.t)); m.appendChild(el("p", "r3-ac-l", a.l)); li.appendChild(m);
+      const m = el("div", "r3-ac-m"), sinPartir = (x) => String(x).replace(/(\w)\+/g, "$1\u2060+"); // «MyCommerce+» no se parte
+      m.appendChild(el("p", "r3-ac-t", sinPartir(a.t))); m.appendChild(el("p", "r3-ac-l", sinPartir(a.l))); li.appendChild(m);
       let btn;
       if (a.href) { btn = el("a", "r3-btn", a.b); btn.href = a.href; } // como «Dar de baja» de Mi banco
       else { btn = el("button", "r3-btn", a.b); btn.type = "button"; }
