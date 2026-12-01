@@ -123,3 +123,9 @@ body.dr-g :is(#pay,#rBaja,#informe){display:none!important}
 .dp-ok{min-height:54px;border:0;border-radius:999px;background:var(--brand);color:var(--bg);font:800 17px/1 var(--f-text);cursor:pointer}
 @media (max-width:420px){.dp-ops{grid-template-columns:1fr}}
 .dp-mano-bar{margin:0 0 10px}.dp-mano-n{margin:0 0 18px}
+/* qué hacer ahora: «Qué pedir» y «Ver pasos» abren su lista justo debajo de la tarjeta, alineada con el texto y sin caja */
+.r3-ac-pasos{margin-top:-4px;padding:0 14px 0 calc(14px + 40px + var(--s-3));font:400 16px/1.4 var(--f-text);color:var(--ink)}
+.r3-ac-pasos--sin{padding-left:14px}
+.r3-ac-pasos[hidden]{display:none}
+.r3-ac-pasos ol{margin:0;padding-left:1.3em;list-style:decimal;display:grid;gap:6px}
+.r3-ac-pasos li::marker{font-weight:700}

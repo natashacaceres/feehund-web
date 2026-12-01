@@ -1,5 +1,5 @@
 /* Lector de extractos de la página de Design (/extracto/, /ca/extracte/, /en/statement/), conectado al motor de
-   /assets/extracto/motor.js. Todo pasa en este dispositivo: el archivo no se envía, no se guarda y no se registra.
+   /assets/extracto/motor.js. Se lee en este dispositivo. Si no se puede leer entero, el PDF o la foto va a /api/leer, que no guarda nada.
    Lo que no cabe en el diseño (contraseña de un PDF) se pide con una ventana del navegador; lo demás usa sus piezas. */
 (function () {
   "use strict";

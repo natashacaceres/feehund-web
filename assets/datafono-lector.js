@@ -1,5 +1,5 @@
 /* Lector del resumen del datáfono en la página de Design (/datafono/, /ca/datafon/, /en/card-machine/), conectado al
-   motor de /assets/extracto/motor.js. Todo pasa en este dispositivo: el archivo no se envía, no se guarda y no se registra.
+   motor de /assets/extracto/motor.js. Se lee en este dispositivo. Si no se puede, el PDF o la foto va a /api/leer-datafono, que no guarda nada.
    Rellena las casillas de la calculadora de siempre desde fuera (escribe y lanza «input» y «change», pulsa sus botones):
    no toca assets/app.js. Lo que la persona no confirma no llega a la calculadora. */
 (function () {

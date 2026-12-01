@@ -12,16 +12,18 @@
     es: { titulo: "1 minuto y queda perfecto", de: (a, b) => a + " de " + b, nose: "No lo sé", prov: "¿Con quién cobras?", plan: "¿Qué plan tienes?", otro: "¿Cuál?",
       sector: "¿Qué negocio tienes?", perm: "¿Te queda permanencia?", cuando: "¿Cuándo acaba?", pen: "Lo que te cobran por salir antes, si lo sabes", seguir: "Seguir",
       mano: "Escríbelo a mano", manoQ: "Lo que pone tu resumen del mes", vendido: "Lo que cobraste con tarjeta", cobros: "Cuántos cobros", pagado: "Lo que te cobró el banco",
-      falta: "Escribe lo que cobraste con tarjeta y cuántos cobros.", volver: "Volver" },
+      falta: "Escribe lo que cobraste con tarjeta y cuántos cobros.", volver: "Volver", donde: "¿Dónde está tu resumen? →" },
     ca: { titulo: "1 minut i queda perfecte", de: (a, b) => a + " de " + b, nose: "No ho sé", prov: "Amb qui cobres?", plan: "Quin pla tens?", otro: "Quin?",
       sector: "Quin negoci tens?", perm: "Et queda permanència?", cuando: "Quan s'acaba?", pen: "El que et cobren per sortir abans, si ho saps", seguir: "Continuar",
       mano: "Escriu-ho a mà", manoQ: "El que posa el teu resum del mes", vendido: "El que vas cobrar amb targeta", cobros: "Quants cobraments", pagado: "El que et va cobrar el banc",
-      falta: "Escriu el que vas cobrar amb targeta i quants cobraments.", volver: "Tornar" },
+      falta: "Escriu el que vas cobrar amb targeta i quants cobraments.", volver: "Tornar", donde: "On és el teu resum? →" },
     en: { titulo: "1 minute and it's perfect", de: (a, b) => a + " of " + b, nose: "I don't know", prov: "Who do you use?", plan: "Which plan do you have?", otro: "Which one?",
       sector: "What kind of business do you have?", perm: "Are you still tied in?", cuando: "When does it end?", pen: "What they charge you to leave early, if you know", seguir: "Continue",
       mano: "Type it in", manoQ: "What your monthly summary says", vendido: "What you took by card", cobros: "How many payments", pagado: "What the bank charged you",
-      falta: "Type what you took by card and how many payments.", volver: "Back" },
+      falta: "Type what you took by card and how many payments.", volver: "Back", donde: "Where is your summary? →" },
   }[LANG];
+  // la guía «Cómo leer el resumen» de su idioma (la imagen de ejemplo arriba y, justo debajo, dónde está)
+  const GUIA = ROOT + { es: "blog/resumen-datafono/", ca: "ca/blog/resumen-datafono/", en: "en/blog/resumen-datafono/" }[LANG];
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const tick = () => new Promise((r) => setTimeout(r, 30));
   const pulsado = (sel) => document.querySelector(sel + ' .chip[aria-pressed="true"]');
@@ -180,7 +182,8 @@
       const h = el("h2", null, TX.mano); h.tabIndex = -1;
       // la misma barrita que las preguntas que vienen después: esto es el paso 1 de 4
       const barra = el("div", "dp-bar dp-mano-bar"), relleno = el("i"); relleno.style.width = "25%"; barra.appendChild(relleno);
-      sec.append(barra, el("p", "dp-n dp-mano-n", TX.de(1, 4)), h, el("p", "dl-per", TX.manoQ));
+      const guia = el("a", "ext-dat", TX.donde); guia.href = GUIA; guia.target = "_blank"; guia.rel = "noopener";
+      sec.append(barra, el("p", "dp-n dp-mano-n", TX.de(1, 4)), h, el("p", "dl-per", TX.manoQ), guia);
       const f = el("form", "dl-form"); f.noValidate = true;
       const campos = el("div", "dl-campos");
       [["dmV", TX.vendido, "€"], ["dmN", TX.cobros, ""], ["dmP", TX.pagado, "€"]].forEach(([id, lab, u]) => {

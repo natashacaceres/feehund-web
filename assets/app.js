@@ -220,12 +220,16 @@ function iniciarUI(){
       payLine: (x, p) => "Ahorras al menos " + x + " al año · Recomendación por " + p,
       mes: x => "Tu mes: " + x + " con tarjeta", cifraSi: "Pagas de más cada mes, como mínimo", cifraEff: "Pagas de cada 100 € que cobras con tarjeta",
       claveSi: x => "Cambiando de tarifa ahorras al menos " + x + " al año.",
-      acPagoT: "A quién cambiarte", acPagoL: "Pregúntaselo a Feehund", acPagoB: () => "Preguntar", acPagoQ: "¿A quién me cambio?",
-      acBajaT: n => "Te damos de baja de " + n, acBajaL: "Enviamos la carta por ti", acBajaB: "Empezar", tuBanco: "tu banco",
+      acIgualaT: n => "Pide a " + n + " que te iguale", acIgualaL: n => "Lo que te cobraría " + n, acIgualaP: x => "Que en total no te cobre más de " + x + " de cada 100 €.",
+      acSiNoT: n => "Si no, cámbiate a " + n, acCambioT: n => "Cámbiate a " + n,
+      acCierraT: n => "Luego da de baja " + n, acCierraL: "Cuando ya cobres con el nuevo", acCierraB: "Dar de baja",
+      acTarifaT: n => "Cambia de tarifa en " + n, acTarifaP: n => ["Pide el cambio de tarifa a " + n + " por escrito.", "Guarda su respuesta."],
+      acRebajaT: n => n ? "Pide rebaja a " + n : "Pide que te bajen la tarifa", acRebajaL: "Pedirlo no cuesta nada", acRebajaP: "Que te baje lo que te cobra de cada 100 €.",
+      acPedirB: "Qué pedir", acPasosB: "Ver pasos", guia: "/baja/",
       acFalta: { pagado: ["Mira lo que te cobró el banco", "Está en tu resumen o en tu cuenta"], perm: ["Mira si tienes permanencia", "Está en tu contrato del datáfono"],
         iva: ["Pregunta si recuperas el IVA", "Te lo dice tu gestoría"], caja: ["Mira si la caja está conectada", "Pregunta a quien te la vendió"] },
       acMezcla: ["Separa tus ventas por tarjeta", "Tu banco te da el desglose"], acFlojo: ["Revisa tu mes más flojo", "Mira el resumen de ese mes"],
-      acPersona: ["Pide un análisis personalizado", "Una persona revisa tu caso", "Pedirlo"], contestar: "Contestar",
+      contestar: "Contestar",
       barHoy: "Tú, hoy", barMedia: "Media de los bancos, solo comisión", barNueva: "Tarifa recomendada, como mucho",
       buena2: x => "En 2 años ahorras al menos " + x + ".", buenaMedia: "Pagas menos que la media de los bancos.",
       verDetalle: "Ver todo el detalle", ocultarDetalle: "Ocultar el detalle",
@@ -254,12 +258,16 @@ function iniciarUI(){
       payLine: (x, p) => "Estalvies almenys " + x + " l'any · Recomanació per " + p,
       mes: x => "El teu mes: " + x + " amb targeta", cifraSi: "Pagues de més cada mes, com a mínim", cifraEff: "Pagues de cada 100 € que cobres amb targeta",
       claveSi: x => "Canviant de tarifa estalvies almenys " + x + " l'any.",
-      acPagoT: "A qui canviar-te", acPagoL: "Pregunta-ho a Feehund", acPagoB: () => "Preguntar", acPagoQ: "A qui em canvio?",
-      acBajaT: n => "Et donem de baixa de " + n, acBajaL: "Enviem la carta per tu", acBajaB: "Començar", tuBanco: "el teu banc",
+      acIgualaT: n => "Demana a " + n + " que t'iguali", acIgualaL: n => "El que et cobraria " + n, acIgualaP: x => "Que en total no et cobri més de " + x + " de cada 100 €.",
+      acSiNoT: n => "Si no, canvia't a " + n, acCambioT: n => "Canvia't a " + n,
+      acCierraT: n => "Després dona de baixa " + n, acCierraL: "Quan ja cobris amb el nou", acCierraB: "Donar de baixa",
+      acTarifaT: n => "Canvia de tarifa a " + n, acTarifaP: n => ["Demana el canvi de tarifa a " + n + " per escrit.", "Guarda'n la resposta."],
+      acRebajaT: n => n ? "Demana rebaixa a " + n : "Demana que et baixin la tarifa", acRebajaL: "Demanar-ho no costa res", acRebajaP: "Que et baixi el que et cobra de cada 100 €.",
+      acPedirB: "Què demanar", acPasosB: "Veure passos", guia: "/ca/baixa/",
       acFalta: { pagado: ["Busca el que et cobra el banc", "És al resum o al compte"], perm: ["Mira si tens permanència", "És al contracte del datàfon"],
         iva: ["Pregunta si recuperes l'IVA", "T'ho diu la gestoria"], caja: ["Mira si la caixa està connectada", "Pregunta a qui te la va vendre"] },
       acMezcla: ["Separa les vendes per targeta", "El banc et dona el desglossament"], acFlojo: ["Revisa el teu mes més fluix", "Mira el resum d'aquell mes"],
-      acPersona: ["Demana una anàlisi personalitzada", "Una persona revisa el teu cas", "Demanar-la"], contestar: "Respondre",
+      contestar: "Respondre",
       barHoy: "Tu, avui", barMedia: "Mitjana dels bancs, només comissió", barNueva: "Tarifa recomanada, com a màxim",
       buena2: x => "En 2 anys estalvies almenys " + x + ".", buenaMedia: "Pagues menys que la mitjana dels bancs.",
       verDetalle: "Veure tot el detall", ocultarDetalle: "Amagar el detall",
@@ -288,12 +296,16 @@ function iniciarUI(){
       payLine: (x, p) => "You save at least " + x + " a year · Recommendation for " + p,
       mes: x => "Your month: " + x + " by card", cifraSi: "You overpay each month, at least", cifraEff: "You pay out of every €100 you take by card",
       claveSi: x => "Switching rates saves you at least " + x + " a year.",
-      acPagoT: "Who to switch to", acPagoL: "Ask Feehund", acPagoB: () => "Ask", acPagoQ: "Who should I switch to?",
-      acBajaT: n => "We cancel " + n + " for you", acBajaL: "We send the letter for you", acBajaB: "Start", tuBanco: "your bank",
+      acIgualaT: n => "Ask " + n + " to match it", acIgualaL: n => "What " + n + " would charge you", acIgualaP: x => "To charge you no more than " + x + " out of every €100 in total.",
+      acSiNoT: n => "If not, switch to " + n, acCambioT: n => "Switch to " + n,
+      acCierraT: n => "Then cancel " + n, acCierraL: "Once you take payments with the new one", acCierraB: "Cancel",
+      acTarifaT: n => "Change plan with " + n, acTarifaP: n => ["Ask " + n + " in writing to change your plan.", "Keep their reply."],
+      acRebajaT: n => n ? "Ask " + n + " for a lower rate" : "Ask for a lower rate", acRebajaL: "Asking costs nothing", acRebajaP: "To lower what they charge you out of every €100.",
+      acPedirB: "What to ask", acPasosB: "See steps", guia: "/en/cancel/",
       acFalta: { pagado: ["Find what your bank charged you", "It's on your statement or account"], perm: ["Check your minimum term", "It's in your card machine contract"],
         iva: ["Ask if you reclaim VAT", "Your accountant will know"], caja: ["Check if your till is linked", "Ask whoever sold it to you"] },
       acMezcla: ["Split your sales by card", "Your bank can give you the breakdown"], acFlojo: ["Check your quietest month", "Look at that month's statement"],
-      acPersona: ["Ask for a personal review", "A person looks at your case", "Ask"], contestar: "Answer",
+      contestar: "Answer",
       barHoy: "You, today", barMedia: "Bank average, fee only", barNueva: "Recommended rate, at most",
       buena2: x => "In 2 years you save at least " + x + ".", buenaMedia: "You pay less than the bank average.",
       verDetalle: "See all the detail", ocultarDetalle: "Hide the detail",
@@ -484,6 +496,8 @@ function iniciarUI(){
     "Bankinter": "bancos/bankinter", "Unicaja": "bancos/unicaja", "Cajamar": "bancos/cajamar", "Abanca": "bancos/abanca", "Ibercaja": "bancos/ibercaja",
     "Revolut": "bancos/revolut", "SumUp": "sumup", "Zettle": "zettle" };
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  // de cada 100 €, con 2 decimales y en formato español en los tres idiomas (igual que n2 de datafono-resultado.js)
+  const c100 = x => new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }).format(x) + " €";
   function irAPaso(i){ tok++; hideOut(); pp.hidden = false; showStep(i, true); goTo(pp, true); }
   function fill(){
     const { I, R, S } = last, t = T(), b = R && R.best, yes = S.estado === "si", no = S.estado === "no";
@@ -502,27 +516,48 @@ function iniciarUI(){
     clave.textContent = yes ? t.claveSi(eur(anual(R))) : no ? t.noSub : S.estado === "falta" ? t.falta(lista(S.faltan.map(k => t.faltaN[k]), t)) : t.duda(lista(S.causas.map(k => t.dudaC[k]), t));
     // 5: qué hacer ahora
     const acc = [];
+    // a quién cambiarte y qué pedir, gratis y en pantalla: textos fijos, sin IA ni pago al pulsar
+    const plan = PLANS.find(p => p.id === I.cur), prov = plan ? plan.prov : ""; // CONTRATO no está en PLANS: prov = ""
+    const corto = pv => pv === "Santander-Getnet" ? "Santander" : pv;
+    const logo = pv => LOGOS[pv] ? "/assets/logos/" + LOGOS[pv] + ".png" : null;
+    const GUIA = { SumUp: "sumup", Zettle: "zettle", Teya: "teya" }; // las guías gratis de baja que ya existen
     if (yes) {
-      // «A quién cambiarte» lo contesta Feehund (assets/extracto/pregunta.js), con sinceridad; ya no hay informe de 4 €
-      acc.push({ t: t.acPagoT, l: t.acPagoL, b: t.acPagoB(), fn: () => document.dispatchEvent(new CustomEvent("fh-preguntar", { detail: t.acPagoQ })) });
-      const plan = PLANS.find(p => p.id === I.cur), prov = plan ? plan.prov : "";
-      const nombre = prov === "Santander-Getnet" ? "Santander" : prov;
-      acc.push({ logo: LOGOS[prov] ? "/assets/logos/" + LOGOS[prov] + ".png" : null, t: t.acBajaT(nombre || t.tuBanco), l: t.acBajaL, b: t.acBajaB, fn: () => { const a = $("rBajaA"); if (a) location.href = a.href; } });
+      const np = b.p.prov;
+      if (prov && prov === np) acc.push({ logo: logo(prov), t: t.acTarifaT(corto(prov)), l: b.p.plan, b: t.acPasosB, pasos: t.acTarifaP(corto(prov)) });
+      else if (plan && plan.tipo === "Banco") {
+        // primero pedir a su banco el mismo precio y, si no, cambiarse
+        acc.push({ logo: logo(prov), t: t.acIgualaT(corto(prov)), l: t.acIgualaL(corto(np)), b: t.acPedirB, pasos: [t.acIgualaP(c100(b.tasa_max * 100)), t.iBank3] });
+        acc.push({ logo: logo(np), t: t.acSiNoT(corto(np)), l: b.p.plan, b: t.acPasosB, pasos: t.iSteps });
+      } else {
+        acc.push({ logo: logo(np), t: t.acCambioT(corto(np)), l: b.p.plan, b: t.acPasosB, pasos: t.iSteps });
+        if (GUIA[prov]) acc.push({ logo: logo(prov), t: t.acCierraT(prov), l: t.acCierraL, b: t.acCierraB, href: t.guia + GUIA[prov] + "/" });
+      }
     } else if (S.estado === "falta") {
       const paso = { pagado: 3, perm: 5, iva: 8, caja: 9 };
       for (const k of S.faltan) acc.push({ t: t.acFalta[k][0], l: t.acFalta[k][1], b: t.contestar, fn: () => irAPaso(paso[k]) });
     } else if (S.estado === "duda") {
       if (S.causas.indexOf("mezcla") >= 0) acc.push({ t: t.acMezcla[0], l: t.acMezcla[1], b: t.contestar, fn: () => irAPaso(0) });
       if (S.causas.indexOf("flojo") >= 0) acc.push({ t: t.acFlojo[0], l: t.acFlojo[1], b: t.contestar, fn: () => irAPaso(2) });
-      if (S.causas.indexOf("tarifas") >= 0) acc.push({ t: t.acPersona[0], l: t.acPersona[1], b: t.acPersona[2], fn: () => $("ctaBtn").click() });
+      // tarifas sin comprobar: pedir rebaja a su banco (o a quien sea, si no sabemos quién es); con una fintech, nada
+      if (S.causas.indexOf("tarifas") >= 0 && (!plan || plan.tipo === "Banco")) acc.push({ logo: plan ? logo(prov) : null, t: t.acRebajaT(plan ? corto(prov) : ""), l: t.acRebajaL, b: t.acPedirB, pasos: [t.acRebajaP, t.iBank2, t.iBank3] });
     }
     const ul = $("rAcciones"); ul.textContent = "";
-    acc.slice(0, 3).forEach(a => {
+    acc.slice(0, 3).forEach((a, i) => {
       const li = el("li", "r3-ac");
       if (a.logo) { const ic = el("img", "r3-ac-logo"); ic.alt = ""; ic.width = 40; ic.height = 40; ic.decoding = "async"; ic.src = a.logo; ic.addEventListener("error", () => ic.remove()); li.appendChild(ic); }
       const m = el("div", "r3-ac-m"); m.appendChild(el("p", "r3-ac-t", a.t)); m.appendChild(el("p", "r3-ac-l", a.l)); li.appendChild(m);
-      const btn = el("button", "r3-btn", a.b); btn.type = "button"; btn.addEventListener("click", a.fn); li.appendChild(btn);
-      ul.appendChild(li);
+      let btn;
+      if (a.href) { btn = el("a", "r3-btn", a.b); btn.href = a.href; } // como «Dar de baja» de Mi banco
+      else { btn = el("button", "r3-btn", a.b); btn.type = "button"; }
+      li.appendChild(btn); ul.appendChild(li);
+      if (a.pasos) {
+        // la lista de qué pedir o de los pasos se abre justo debajo de la tarjeta
+        const caja = el("li", "r3-ac-pasos" + (a.logo ? "" : " r3-ac-pasos--sin")); caja.id = "rAcPasos" + i; caja.hidden = true;
+        const ol = el("ol"); a.pasos.forEach(p => ol.appendChild(el("li", null, p))); caja.appendChild(ol);
+        btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", caja.id);
+        btn.addEventListener("click", () => { const abrir = caja.hidden; caja.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir)); });
+        ul.appendChild(caja);
+      } else if (a.fn) btn.addEventListener("click", a.fn);
     });
     $("rHacer").hidden = !acc.length;
     // 6: barras de lo que pagas por cada 100 € (tú hoy, la media de los bancos y, si compensa, la tarifa recomendada como mucho)

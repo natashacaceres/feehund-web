@@ -14,7 +14,7 @@
   const TX = {
     es: {
       resumen: "Resumen", graficas: "Gráficas", kicker: "Pagas de cada 100 € que cobras con tarjeta",
-      barato: (x, y) => "Con lo que cobras tú, hay quien te cobraría " + x + ". Te ahorrarías unos " + y + " al mes.",
+      barato: (n, x, y) => "Con lo que cobras tú, " + n + " te cobraría como mucho " + x + ". Te ahorrarías al menos " + y + " al mes.",
       peaje: "Qué pasa cuando un cliente te paga", medio: "Con tu cobro medio", paga: "Tu cliente paga", emisor: "El banco de tu cliente", red: "Visa o Mastercard", banco: "Tu banco", llega: "Te llega a ti",
       tarj: "Lo que te cuesta cada tarjeta", tarjQ: "De cada 100 € que te pagan con cada una.",
       tipos: ["Tarjetas de aquí", "Tarjetas de empresa", "Tarjetas de turistas", "American Express", "Bizum"],
@@ -27,7 +27,7 @@
     },
     ca: {
       resumen: "Resum", graficas: "Gràfics", kicker: "Pagues de cada 100 € que cobres amb targeta",
-      barato: (x, y) => "Amb el que cobres tu, n'hi ha que et cobrarien " + x + ". T'estalviaries uns " + y + " al mes.",
+      barato: (n, x, y) => "Amb el que cobres tu, " + n + " et cobraria com a màxim " + x + ". T'estalviaries almenys " + y + " al mes.",
       peaje: "Què passa quan un client et paga", medio: "Amb el teu cobrament mitjà", paga: "El teu client paga", emisor: "El banc del teu client", red: "Visa o Mastercard", banco: "El teu banc", llega: "Et arriba a tu",
       tarj: "El que et costa cada targeta", tarjQ: "De cada 100 € que et paguen amb cadascuna.",
       tipos: ["Targetes d'aquí", "Targetes d'empresa", "Targetes de turistes", "American Express", "Bizum"],
@@ -40,7 +40,7 @@
     },
     en: {
       resumen: "Summary", graficas: "Charts", kicker: "You pay out of every €100 you take by card",
-      barato: (x, y) => "For what you take, some would charge you " + x + ". You'd save about " + y + " a month.",
+      barato: (n, x, y) => "For what you take, " + n + " would charge you at most " + x + ". You'd save at least " + y + " a month.",
       peaje: "What happens when a customer pays you", medio: "With your average payment", paga: "Your customer pays", emisor: "Your customer's bank", red: "Visa or Mastercard", banco: "Your bank", llega: "You get",
       tarj: "What each card costs you", tarjQ: "Out of every €100 paid with each one.",
       tipos: ["Local cards", "Business cards", "Tourist cards", "American Express", "Bizum"],
@@ -85,7 +85,12 @@
     const mes = mesLeido(t), chip = $("rMes");
     if (chip) { chip.textContent = mes; chip.hidden = !mes; }
     if (sabe) { $("rHero").hidden = false; $("rPre").textContent = t.kicker; $("rBig").textContent = n2(hoy); }
-    if (yes && b && b.tasa_max != null) $("rNo").textContent = t.barato(n2(b.tasa_max * 100), n0(Math.max(0, b.ahorro_m)));
+    if (yes && b && b.tasa_max != null) {
+      // quién: el proveedor recomendado (nombre corto) o, si es otro plan de su mismo proveedor, el nombre del plan
+      const act = (ultimo.PLANS || []).find((p) => p.id === I.cur);
+      const n = act && act.prov === b.p.prov ? b.p.plan : (b.p.prov === "Santander-Getnet" ? "Santander" : b.p.prov);
+      $("rNo").textContent = t.barato(n, n2(b.tasa_max * 100), n0(Math.max(0, b.ahorro_m)));
+    }
     // fuera lo que ya no va: las barras viejas, la buena noticia, compartir y el detalle
     ["rCien", "rBuenas", "rShare", "rVerDetalle", "rDetalle"].forEach((id) => { const e = $(id); if (e) e.hidden = true; });
     r3.querySelectorAll(".dr-nuevo").forEach((e) => e.remove());
