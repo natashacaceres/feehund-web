@@ -167,7 +167,6 @@ body.dq-abierta{overflow:hidden}
 .pg-rk--sin li{grid-template-columns:minmax(0,1fr) auto}
 .pg-rk--sin .pg-bar{grid-column:1 / -1}
 @media (prefers-reduced-motion:reduce){.pg-vivo-t i,.pg-sub-b i{animation:none}}
-body:has(.pg-atras:not([hidden])) .pg-vivo{top:calc(var(--hdr) + 56px)}
 /* «Otra cosa»: escribirlo como quieras (19 nov 2026) */
 .dq-escribe{display:grid;gap:12px;margin-top:10px}
 .dq-txt{min-height:56px;padding:0 18px;border:2px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:400 18px/1.2 var(--f-text)}

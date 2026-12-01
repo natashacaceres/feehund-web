@@ -41,7 +41,6 @@ main.calc:has(#res:not([hidden])) #dLector{display:none}
 .dr-gr{display:grid;gap:20px}
 .dr-gr[hidden]{display:none}
 .dr-vivo{position:sticky;top:calc(var(--hdr) + 8px);z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:14px 18px;border-radius:18px;background:var(--brand);color:var(--bg)}
-body:has(.pg-atras:not([hidden])) .dr-vivo{top:calc(var(--hdr) + 56px)}
 .dr-vivo p{margin:0}
 .dr-vivo-t{display:flex;align-items:center;gap:8px;font:800 15px/1.25 var(--f-text)}
 .dr-vivo-t i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--amber);animation:drLate 1.6s ease-in-out infinite}

@@ -1333,10 +1333,6 @@ details.opc[open] summary::after{transform:rotate(90deg)}
 .pg-atras:hover{background:var(--brand-tint)}
 .pg-atras svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pg-atras-w:has(.pg-atras[hidden]){display:none}
-/* Flecha «Volver»: una fila fija justo debajo de la cabecera, en la misma posición en todas las páginas y estados */
-.pg-atras-w{position:sticky;top:var(--hdr);z-index:45;height:52px;padding-top:0;pointer-events:none}
-.pg-atras-w .wrap{display:flex;align-items:center;height:100%}
-.pg-atras{pointer-events:auto;background:var(--bg);border-radius:50%;box-shadow:0 1px 4px rgba(20,33,61,.12)}
 /* ===== Resultado de Mi banco por pasos: todo a la vista, numerado y en orden ===== */
 .res-pasos{list-style:none;margin:var(--s-6) 0 0;padding:0;display:grid;gap:var(--s-7);counter-reset:paso;width:100%;text-align:left}
 .res-paso{counter-increment:paso}
