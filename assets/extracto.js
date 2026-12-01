@@ -423,6 +423,7 @@
     return c && c.comercio_id ? ROOT + "assets/logos/" + String(c.comercio_id).replace(/_/g, "-") + ".png" : null;
   };
   const eur = (x) => (Math.abs(x) >= 1 ? e0(x) : e2(x)) + " €";
+  const exacto = (x) => (Math.round(x * 100) % 100 ? e2(x) : e0(x)) + " €"; // lo cobrado: 84 €, 9,36 €, 0,60 €
   let blobTarjeta = null, urlTarjeta = null, turnoTarjeta = 0;
 
   // Abre el detalle de siempre y lleva la vista a lo que se ha tocado
@@ -494,12 +495,15 @@
     // lo que antes solo salía en «Lo que se te escapa» (el detalle ya no se enseña, 20 nov 2026)
     for (const a of avisos.filter((x) => x.tipo === "subida")) acciones.push({ p: 2, euros: a.euros || 0, logo: null, t: TX.aSubida[0], l: a.corto, b: T3.revisar, nodo: a.nodo });
     for (const a of avisos.filter((x) => x.tipo === "duplicado" && x.c)) acciones.push({ p: 2, euros: a.euros || 0, logo: logoDe(a.c), t: TX.aDuplicado[0], l: a.corto, b: T3.revisar, nodo: a.nodo });
+    // comisiones: lo cobrado en el extracto; la que se puede reclamar va en su propia fila
     const coms = avisos.filter((x) => x.tipo === "comision");
+    const rec = coms.filter((x) => x.reclamable), nor = coms.filter((x) => !x.reclamable);
+    const sumaC = (l) => Math.round(l.reduce((t, x) => t + (x.euros || 0), 0) * 100) / 100;
     if (coms.length) {
-      const suma = coms.reduce((t, x) => t + (x.euros || 0), 0);
       for (const x of coms) sumarEsc("comision", x.euros || 0);
       escTipos.comision = 1;
-      acciones.push({ p: 4, euros: suma, logo: null, t: T3.comT(eur(suma)), l: coms.some((x) => x.reclamable) ? T3.comLR : T3.comL, b: T3.ver, nodo: coms[0].nodo });
+      if (rec.length) acciones.push({ p: 4, euros: sumaC(rec), logo: null, t: TX.aReclamar[0] + ": " + exacto(sumaC(rec)), l: T3.comLR, b: T3.ver, nodo: rec[0].nodo });
+      if (nor.length) acciones.push({ p: 4, euros: sumaC(nor), logo: null, t: T3.comT(exacto(sumaC(nor))), l: T3.comL, b: T3.ver, nodo: nor[0].nodo });
     }
     const susc = cobros.filter((c) => c.estado === "seguro" && SUSCRIPCIONES.indexOf(c.categoria) >= 0 && seDaDeBaja(c)).sort((a, b) => (b.coste_anual || 0) - (a.coste_anual || 0))[0];
     if (susc) acciones.push({ p: 5, euros: susc.coste_anual || 0, logo: logoDe(susc), t: T3.subT(susc.nombre, eur((susc.coste_anual || 0) / 12)), l: T3.subL, b: compatible(susc) ? T3.darme : T3.darBaja, enlace: enviarBaja(susc) });
@@ -508,7 +512,8 @@
     window.FeehundAhorro = [].concat(
       avisos.filter((x) => x.tipo === "doble" && x.c).map((x) => ({ n: x.c.nombre, id: x.c.comercio_id, v: x.imp || 0, k: "vez" })),
       avisos.filter((x) => x.tipo === "duplicado" && x.c).map((x) => ({ n: x.c.nombre, id: x.c.comercio_id, v: (x.c.coste_anual || 0) / 12, k: "mes" })),
-      coms.length ? [{ n: T3.tipos.banco, id: null, v: coms.reduce((t, x) => t + (x.euros || 0), 0), k: "extracto" }] : []);
+      rec.length ? [{ n: TX.aReclamar[0], id: null, v: sumaC(rec), k: "reclamar" }] : [],
+      nor.length ? [{ n: T3.tipos.banco, id: null, v: sumaC(nor), k: "extracto" }] : []);
 
     // ---- 1. La respuesta ----
     $("xMeses").textContent = T3.meses(meses);
@@ -535,6 +540,7 @@
     const ul = $("xAcciones"); ul.textContent = "";
     acciones.forEach((a, i) => {
       const li = el("li", "r3-ac" + (i >= 3 ? " r3-ac--mas" : ""));
+      li.dataset.p = a.p; // prioridad de la fila: Balance (ingresos.js) la usa para saber si hay algo de verdad (p < 5), como la cabecera
       let ic = null;
       if (a.logo) {
         ic = el("img", "r3-ac-logo"); ic.alt = ""; ic.width = 40; ic.height = 40; ic.decoding = "async"; ic.src = a.logo;
@@ -1081,14 +1087,17 @@
       }
       if (peor) avisos.push({ tipo: "recibo", c, nombreR, peor, corto: nombreR + ", " + e2(peor.v) + " € " + TX.el + " " + fecha(peor.m.fecha), euros: peor.dif, nodo: alerta("recibo", TX.aRecibo[0], TX.aRecibo[1](nombreR, e2(peor.v), fecha(peor.m.fecha), pct(peor.dif / peor.med), e2(peor.med)), "+" + e2(peor.dif) + " €", ...(seDaDeBaja(c) && !TRES ? [TX.darme, enviarBaja(c), true] : [TX.aRecibo[2]])) });
     }
-    const comisiones = deGrupo("comisiones");
-    for (const c of comisiones.filter((x) => (x.etiquetas || []).indexOf("reclamable") >= 0 && (x.etiquetas || []).indexOf("devuelto") < 0)) {
-      avisos.push({ tipo: "comision", reclamable: true, corto: c.nombre + ", " + e2(c.coste_anual || c.importe) + " €", euros: c.coste_anual || c.importe, nodo: alerta("comision", TX.aReclamar[0], TX.aReclamar[1](c.nombre), e2(c.coste_anual || c.importe) + " €", TX.aReclamar[2]) });
+    // comisiones: lo cobrado de verdad en el extracto (pagado del motor menos lo devuelto), también las que ya terminaron
+    const cobrada = (c) => Math.max(0, Math.round(((Number.isFinite(c.pagado) ? Math.abs(c.pagado) : c.coste_anual || c.importe || 0) - ((c.devuelto && c.devuelto.importe) || 0)) * 100) / 100);
+    const esR = (x) => (x.etiquetas || []).indexOf("reclamable") >= 0;
+    const comisiones = deGrupo("comisiones").concat((r.terminados || []).filter((c) => c.tipo === "comision")).filter((c) => cobrada(c) > 0);
+    for (const c of comisiones.filter(esR)) {
+      avisos.push({ tipo: "comision", reclamable: true, corto: c.nombre + ", " + e2(cobrada(c)) + " €", euros: cobrada(c), nodo: alerta("comision", TX.aReclamar[0], TX.aReclamar[1](c.nombre), e2(cobrada(c)) + " €", TX.aReclamar[2]) });
     }
-    const pagadas = comisiones.filter((x) => (x.etiquetas || []).indexOf("devuelto") < 0 && (x.etiquetas || []).indexOf("reclamable") < 0);
+    const pagadas = comisiones.filter((x) => !esR(x));
     if (pagadas.length) {
-      const suma = pagadas.reduce((t, x) => t + (x.coste_anual || x.importe || 0), 0);
-      const lista = pagadas.map((x) => x.nombre.toLowerCase() + " (" + e2(x.coste_anual || x.importe) + " €)").join(", ");
+      const suma = Math.round(pagadas.reduce((t, x) => t + cobrada(x), 0) * 100) / 100;
+      const lista = pagadas.map((x) => x.nombre.toLowerCase() + " (" + e2(cobrada(x)) + " €)").join(", ");
       avisos.push({ tipo: "comision", corto: TX.enExtracto(e2(suma)), euros: suma, nodo: alerta("comision", TX.aComision[0], TX.aComision[1](lista), e2(suma) + " €", TX.aComision[2]) });
     }
     // dos o más servicios para lo mismo (dos plataformas, dos gimnasios…): se propone dejar el que menos se usa, el más barato

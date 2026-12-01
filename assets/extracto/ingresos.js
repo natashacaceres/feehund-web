@@ -11,7 +11,6 @@
   const eur = (x) => nf0.format(Math.round(x)) + " €";
   const eurM = (x) => (Math.abs(x) < 10 ? nf2.format(x) + " €" : eur(x));
 
-  const y = (L, conj) => (L.length > 1 ? L.slice(0, -1).join(", ") + conj + L[L.length - 1] : L[0] || "");
   const T = {
     es: {
       gastos: "Gastos", ingresos: "Ingresos", resumen: "Resumen", graficas: "Gráficas",
@@ -31,12 +30,12 @@
       balance: "Balance", quedaMes: "Te queda al mes", faltaMes: "Te falta al mes", enCuenta: "de media",
       fijosDe100: (x) => "De cada 100 € que ingresas, " + x + " van a pagos fijos.", entroL: "Ingresos", gastasteL: "Gastos", entreL: "Entre tus cuentas", peso: "Lo que más pesó",
       hacer: "Qué hacer ahora", revisar: "Para revisar",
-      cRevT: (sum) => (sum ? "Revisa las subidas de tus suministros" : "Revisa los cobros que han subido"), cRevL: (L, n) => (L.length ? y(L, " y ") + (L.length === 1 ? " te ha cobrado más algún mes." : " te han cobrado más algún mes.") : n === 1 ? "Hay 1 cosa para revisar." : "Hay " + n + " cosas para revisar."), cRevB: "Ver en Gastos",
+      cRevN: (n) => "Tienes " + n + " cosas para revisar", cRevB: "Ver en Gastos",
       cLuzT: (n) => "Comprueba si " + n + " te cobra lo que gastas de verdad", cLuzL: (a, b) => "Unos meses pagas " + a + " y otros " + b + ". Puede que te estén estimando el consumo.",
       cSegT: (n) => "Compara precios antes de que " + n + " se renueve solo", cSegL: (x) => "Te cuesta " + x + " al año.",
       generales: "Consejos generales", gen: [["Paga todas tus suscripciones con la misma tarjeta", "Así no se te escapa ninguna y ves rápido quién te cobra."], ["Mira qué potencia de luz tienes contratada", "Si nunca llegas a usarla entera, bájala y pagarás menos cada mes."], ["Compara precios de tus suscripciones y recibos cada año", "Cambiarte de compañía puede bajar mucho lo que pagas."]],
       cada100In: "En un mes normal, de cada 100 € que ingresas", quedaL: "Te queda", faltaL: "Te falta", fijosIn: "Ingresos fijos al mes", yaNoIn: "Ingresos que ya no tienes",
-      nFijos: (n, x) => (n === 0 ? "No tienes ningún ingreso fijo." : (n === 1 ? "Tienes 1 ingreso fijo: " : "Tienes " + n + " ingresos fijos: ") + x + " al mes."),
+      nFijos: (n, x) => (n === 0 ? null : (n === 1 ? "Tienes 1 ingreso fijo: " : "Tienes " + n + " ingresos fijos: ") + x + " al mes."),
       diaPagan: "Qué día te pagan", diaN: (d) => "Día " + d, desdeM: (m) => "Desde " + m, ultimoM: (m) => "Último en " + m, pagosFijosL: "Pagos fijos",
       fijosMes: "Pagos fijos al mes", yaNoMes: "Lo que ya no pagas al mes", mesNormal: "Un mes normal", mesNormalD: "La media de lo que cambia cada mes",
       envios: "Envíos", superM: "Súper", fueraM: "Comer fuera", domicilioM: "Comida a domicilio", recibosCasa: "Suministros", compras: "Compras", verMas: (n) => "Ver " + n + " más", bizum: "Bizum", transfer: "Transferencia",
@@ -68,12 +67,12 @@
       balance: "Balanç", quedaMes: "Et queda al mes", faltaMes: "Et falta al mes", enCuenta: "de mitjana",
       fijosDe100: (x) => "De cada 100 € que ingresses, " + x + " van a pagaments fixos.", entroL: "Ingressos", gastasteL: "Despeses", entreL: "Entre els teus comptes", peso: "El que més va pesar",
       hacer: "Què fer ara", revisar: "Per revisar",
-      cRevT: (sum) => (sum ? "Revisa les pujades dels teus subministraments" : "Revisa els cobraments que han pujat"), cRevL: (L, n) => (L.length ? y(L, " i ") + (L.length === 1 ? " t'ha cobrat més algun mes." : " t'han cobrat més algun mes.") : n === 1 ? "Hi ha 1 cosa per revisar." : "Hi ha " + n + " coses per revisar."), cRevB: "Veure a Despeses",
+      cRevN: (n) => "Tens " + n + " coses per revisar", cRevB: "Veure a Despeses",
       cLuzT: (n) => "Comprova si " + n + " et cobra el que gastes de debò", cLuzL: (a, b) => "Uns mesos pagues " + a + " i d'altres " + b + ". Potser t'estan estimant el consum.",
       cSegT: (n) => "Compara preus abans que " + n + " es renovi sol", cSegL: (x) => "Et costa " + x + " l'any.",
       generales: "Consells generals", gen: [["Paga totes les subscripcions amb la mateixa targeta", "Així no se t'escapa cap i veus ràpid qui et cobra."], ["Mira quina potència de llum tens contractada", "Si mai arribes a fer-la servir sencera, abaixa-la i pagaràs menys cada mes."], ["Compara preus de les subscripcions i rebuts cada any", "Canviar de companyia pot abaixar molt el que pagues."]],
       cada100In: "En un mes normal, de cada 100 € que ingresses", quedaL: "Et queda", faltaL: "Et falta", fijosIn: "Ingressos fixos al mes", yaNoIn: "Ingressos que ja no tens",
-      nFijos: (n, x) => (n === 0 ? "No tens cap ingrés fix." : (n === 1 ? "Tens 1 ingrés fix: " : "Tens " + n + " ingressos fixos: ") + x + " al mes."),
+      nFijos: (n, x) => (n === 0 ? null : (n === 1 ? "Tens 1 ingrés fix: " : "Tens " + n + " ingressos fixos: ") + x + " al mes."),
       diaPagan: "Quin dia et paguen", diaN: (d) => "Dia " + d, desdeM: (m) => "Des " + (/^[aeiou]/.test(m) ? "d'" : "de ") + m, ultimoM: (m) => "L'últim " + (/^[aeiou]/.test(m) ? "a l'" : "al ") + m, pagosFijosL: "Pagaments fixos",
       fijosMes: "Pagaments fixos al mes", yaNoMes: "El que ja no pagues al mes", mesNormal: "Un mes normal", mesNormalD: "La mitjana del que canvia cada mes",
       envios: "Enviaments", superM: "Súper", fueraM: "Menjar fora", domicilioM: "Menjar a domicili", recibosCasa: "Subministraments", compras: "Compres", verMas: (n) => "Veure'n " + n + " més", bizum: "Bizum", transfer: "Transferència",
@@ -105,12 +104,12 @@
       balance: "Balance", quedaMes: "You keep each month", faltaMes: "You are short each month", enCuenta: "on average",
       fijosDe100: (x) => "Out of every 100 € you earn, " + x + " go to fixed payments.", entroL: "Income", gastasteL: "Spending", entreL: "Between your accounts", peso: "What weighed most",
       hacer: "What to do now", revisar: "To check",
-      cRevT: (sum) => (sum ? "Check the price rises on your utilities" : "Check the charges that went up"), cRevL: (L, n) => (L.length ? y(L, " and ") + " charged you more some months." : n === 1 ? "There is 1 thing to check." : "There are " + n + " things to check."), cRevB: "See in Spending",
+      cRevN: (n) => "You have " + n + " things to check", cRevB: "See in Spending",
       cLuzT: (n) => "Check that " + n + " charges you for what you really use", cLuzL: (a, b) => "Some months you pay " + a + " and others " + b + ". They may be estimating your usage.",
       cSegT: (n) => "Compare prices before " + n + " renews on its own", cSegL: (x) => "It costs you " + x + " a year.",
       generales: "General tips", gen: [["Pay all your subscriptions with the same card", "That way none slips past you and you quickly see who charges you."], ["Check how much electricity power you have contracted", "If you never use all of it, lower it and you will pay less every month."], ["Compare prices on your subscriptions and bills every year", "Switching company can cut what you pay a lot."]],
       cada100In: "In a normal month, out of every 100 € you earn", quedaL: "You keep", faltaL: "You are short", fijosIn: "Fixed income each month", yaNoIn: "Income you no longer have",
-      nFijos: (n, x) => (n === 0 ? "You have no fixed income." : (n === 1 ? "You have 1 fixed income: " : "You have " + n + " fixed incomes: ") + x + " a month."),
+      nFijos: (n, x) => (n === 0 ? null : (n === 1 ? "You have 1 fixed income: " : "You have " + n + " fixed incomes: ") + x + " a month."),
       diaPagan: "Which day you get paid", diaN: (d) => "Day " + d, desdeM: (m) => "Since " + m, ultimoM: (m) => "Last in " + m, pagosFijosL: "Fixed payments",
       fijosMes: "Fixed payments a month", yaNoMes: "What you no longer pay a month", mesNormal: "A normal month", mesNormalD: "The average of what changes each month",
       envios: "Payments to people", superM: "Supermarket", fueraM: "Eating out", domicilioM: "Food delivery", recibosCasa: "Utilities", compras: "Shopping", verMas: (n) => "See " + n + " more", bizum: "Bizum", transfer: "Transfer",
@@ -169,22 +168,26 @@
   ];
   const pagador = (c) => { const u = limpio(c).toUpperCase(); return PAGADORES.find((x) => x[0].test(u)) || null; };
   function quien(c) { const q = quien0(c), p = pagador(c); if (p && q.t !== "bizum") { q.logo = p[1]; if (p[2]) q.n = p[2]; } return q; }
+  // Quien te paga desde Wise, Revolut y otros en inglés: «Payment from X», «Received money from X»
+  const DE_FUERA = /\b(?:PAYMENT|TRANSFER|RECEIVED(?: MONEY)?|MONEY RECEIVED) FROM\s+(.+?)(?: WITH REFERENCE| REFERENCE| REF\b|,|$)/;
+  const DE_QUIEN = /(?:TRANSFER[EÈ]NCIA(?: INMEDIATA)? DE|\b(?:PAYMENT|TRANSFER|RECEIVED(?: MONEY)?|MONEY RECEIVED) FROM|DE)\s+(.+?)(?:,| CONCEPTO| WITH REFERENCE| REFERENCE| REF\b|$)/;
   function quien0(c) {
     const u = limpio(c).toUpperCase();
     let m;
-    if (/N[ÓO]MINA/.test(u)) { m = u.match(/(?:TRANSFERENCIA(?: INMEDIATA)? DE|DE)\s+(.+?)(?:,| CONCEPTO|$)/); return { t: "nomina", n: m ? titulo(m[1]) : T.tipos.nomina }; }
     if (/\bAEAT\b|AGENCIA ESTATAL DE ADMIN|HACIENDA|A\.E\.A\.T/.test(u)) return { t: "hacienda", n: T.hacienda };
-    if (/\bSEPE\b|SEGURIDAD SOCIAL|\bINSS\b|\bTGSS\b|PRESTACI[ÓO]N|PENSI[ÓO]N|INGRESO M[ÍI]NIMO/.test(u)) { m = u.match(/DE\s+(.+?)(?:,| CONCEPTO|$)/); return { t: "ayudas", n: m ? titulo(m[1]) : T.tipos.ayudas }; }
+    // la pensión antes que la nómina (algunos bancos escriben «NOMINA» delante de la pensión); también en catalán (PENSIÓ)
+    if (/\bSEPE\b|SEGURIDAD SOCIAL|SEG\.? SOCIAL|\bINSS\b|\bTGSS\b|\bPRESTACI[ÓO]|\bPENSI[ÓO]|INGRESO M[ÍI]NIMO|CLASES PASIVAS|HABERES PASIVOS/.test(u)) { m = u.match(/DE\s+(.+?)(?:,| CONCEPTO|$)/); return { t: "ayudas", n: m ? titulo(m[1]) : T.tipos.ayudas }; }
+    if (/N[ÓÒO]MINA|\bSALARIO\b|\bSUELDO\b|\bHABERES\b|\bPAYROLL\b|\bSALARY\b/.test(u)) { m = u.match(DE_QUIEN); return { t: "nomina", n: m ? titulo(m[1]) : T.tipos.nomina }; }
     if ((m = u.match(/^BIZUM DE\s+(.+?)(?: CONCEPTO|,|$)/))) return { t: "bizum", n: titulo(m[1]) };
     if (/INGRESO (EN )?EFECTIVO|DEP[ÓO]SITO EN EFECTIVO|INGRESO CAJERO/.test(u)) return { t: "efectivo", n: T.efectivo };
     if (/ABONO .*TARJETA|REGULARIZACI[ÓO]N|DEVOLUCI[ÓO]N|RETROCESI[ÓO]N|REEMBOLSO|ANULACI[ÓO]N/.test(u)) return { t: "devolucion", n: T.devolTarjeta };
-    if ((m = u.match(/TRANSFERENCIA(?: INMEDIATA)?(?: RECIBIDA)? DE\s+(.+?)(?:,| CONCEPTO|$)/))) return { t: "transfer", n: titulo(m[1]) };
+    if ((m = u.match(/TRANSFER[EÈ]NCIA(?: INMEDIATA| REBUDA)?(?: RECIBIDA)? DE\s+(.+?)(?:,| CONCEPTO| CONCEPTE|$)/) || u.match(DE_FUERA))) return { t: "transfer", n: titulo(m[1]) };
     return { t: "otros", n: titulo(u.replace(/\d[\d\/.\- ]{3,}/g, "").slice(0, 40)) || T.tipos.otros };
   }
 
-  // Ingresos con las mismas reglas que Gastos: lo fijo (el mismo pagador, 3 meses o más y con ritmo) a su importe de
-  // cada mes; lo que cambia, mes a mes con lo real; «Un mes normal» es su media. Lo fijo que se cortó, aparte.
-  // La paga extra (lo que un mes llega por encima de lo de siempre) cuenta en lo que cambia: no se pierde.
+  // La cifra al mes es todo lo que entró de verdad, repartido entre los meses leídos (per.meses, el mismo divisor que Gastos).
+  // Lo fijo es el mismo pagador casi todos los meses (3 de cada 4) y casi por lo mismo (3 de cada 4 meses llega al menos
+  // el 95 % de su mediana; la paga extra va por encima), y se enseña solo como lista. Lo fijo que se cortó, aparte.
   // Cada mes enseña todo lo que entró de verdad, también lo fijo y lo que ya no llega.
   const NO_FIJO = ["devolucion", "hacienda", "efectivo", "otros"];
   const mediana = (L) => { const x = L.slice().sort((a, b) => a - b), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : 0; };
@@ -210,7 +213,8 @@
     Object.values(pag).forEach((p) => {
       const mk = Object.keys(p.porMes).sort(), n = mk.length, span = n ? idx[mk[n - 1]] - idx[mk[0]] + 1 : 0;
       const med = mediana(mk.map((k) => p.porMes[k]));
-      if (NO_FIJO.indexOf(p.t) < 0 && n >= 3 && n / span >= 0.5 && med >= 20) { // 20 €: el pádel de un amigo no es un ingreso fijo
+      const llega = mk.filter((k) => p.porMes[k] >= med * 0.95).length; // casi lo de siempre o más (la paga extra va por encima)
+      if (NO_FIJO.indexOf(p.t) < 0 && n >= 3 && n >= span * 0.75 && llega >= n * 0.75 && med >= 20) { // 20 €: el pádel de un amigo no es un ingreso fijo
         const it = { t: p.t, n: p.n, logo: p.logo, v: med, desde: mk[0], ultimo: mk[n - 1], movs: p.movs };
         const sigue = idx[it.ultimo] >= lista.length - 2;
         (sigue ? fijos : yaNo).push(it);
@@ -222,7 +226,7 @@
     });
     fijos.sort((a, b) => b.v - a.v); yaNo.sort((a, b) => b.v - a.v);
     const fijosT = fijos.reduce((t, x) => t + x.v, 0), cambia = Object.values(todo).reduce((t, x) => t + x.v, 0) / meses;
-    return { meses, desde: per.desde, hasta: per.hasta, lista, fijos, yaNo, fijosT, cambia, entra: fijosT + cambia, todo };
+    return { meses, desde: per.desde, hasta: per.hasta, lista, fijos, yaNo, fijosT, cambia, entra: lista.reduce((t, x) => t + x.e, 0) / meses, todo };
   }
 
   // ---------- Aviso que sigue al dedo (el mismo de las gráficas de gastos) ----------
@@ -330,7 +334,7 @@
     gr.textContent = "";
     if (!I.lista.some((m) => m.e)) { gr.appendChild(el("p", "pg-k", T.nada)); return; }
     // En un mes normal, de cada 100 € que te entran: por tipo
-    const porT = {}; I.fijos.forEach((x) => { porT[x.t] = (porT[x.t] || 0) + x.v; }); Object.values(I.todo).forEach((x) => { porT[x.k] = (porT[x.k] || 0) + x.v / I.meses; });
+    const porT = {}; I.lista.forEach((m) => Object.values(m.porT).forEach((x) => { porT[x.k] = (porT[x.k] || 0) + x.v / I.meses; })); // lo real por tipo: suma lo mismo que la cifra grande
     const PAL = window.FeehundPaleta;
     const tipos = PAL.repartir(Object.keys(porT).map((t) => ({ t, v: porT[t] })).filter((x) => x.v > 0), (x) => x.t === "otros", (resto) => ({ t: "otros", v: resto.reduce((a, x) => a + x.v, 0) }));
     const cq = PAL.cuadros(tipos.map((x) => x.v)), cnt = cq.r;
@@ -490,11 +494,13 @@
   function consejosBal() {
     const L = [];
     const vivos = (R.cobros || []).filter((c) => c.estado !== "terminado" && (c.movimientos || []).length >= 3);
-    // Para revisar: si hay luz, agua o teléfono que han subido, se dice con sus nombres
+    // Para revisar: solo si hay algo de verdad (p < 5, como la cabecera). Con 1 fila, la misma de Gastos. Con más, cuántas hay en Gastos
     const rev = $("xAcciones") ? [...$("xAcciones").children].filter((li) => !li.classList.contains("pg-consejo")) : [];
-    const SUM = /^(energia|agua|telecos)$/, sumN = (R.cobros || []).filter((c) => SUM.test(c.categoria)).map((c) => c.nombre);
-    const subeSum = rev.map((li) => sumN.find((n) => li.textContent.indexOf(n + ":") === 0)).filter((n, i, a) => n && a.indexOf(n) === i);
-    if (rev.length) L.push([T.cRevT(subeSum.length > 0), T.cRevL(subeSum, rev.length), [T.cRevB, irARevisar]]);
+    if (rev.some((li) => +li.dataset.p < 5)) {
+      const txt = (li, c) => (li.querySelector(c) || {}).textContent || "";
+      if (rev.length === 1) L.push([txt(rev[0], ".r3-ac-t"), txt(rev[0], ".r3-ac-l"), [T.cRevB, irARevisar]]);
+      else L.push([T.cRevN(rev.length), "", [T.cRevB, irARevisar]]);
+    }
     // luz, gas o agua que cambia mucho de un mes a otro: puede ser una lectura estimada
     const luz = vivos.filter((c) => /^(energia|agua)$/.test(c.categoria)).map((c) => { const v = c.movimientos.map((m) => Math.abs(m.importe)); return { c, a: Math.min(...v), b: Math.max(...v) }; })
       .filter((x) => x.b - x.a >= 15 && x.b >= x.a * 1.5).sort((x, y) => y.b - y.a - (x.b - x.a))[0];
@@ -553,7 +559,7 @@
       const sec = el("section", "r3-blq"); sec.appendChild(el("h2", "r3-h", titulo));
       const ul = el("ul", "r3-acciones");
       datos.forEach(([t, l, btn]) => {
-        const li = el("li", "r3-ac"); const ic = el("span", "r3-ac-i"); ic.innerHTML = ICO_IDEA; const m = el("div", "r3-ac-m"); m.append(el("p", "r3-ac-t", t), el("p", "r3-ac-l", l)); li.append(ic, m);
+        const li = el("li", "r3-ac"); const ic = el("span", "r3-ac-i"); ic.innerHTML = ICO_IDEA; const m = el("div", "r3-ac-m"); m.append(el("p", "r3-ac-t", t)); if (l) m.append(el("p", "r3-ac-l", l)); li.append(ic, m);
         if (btn) { const b = el("button", "r3-btn", btn[0]); b.type = "button"; b.addEventListener("click", btn[1]); li.appendChild(b); }
         ul.appendChild(li);
       });

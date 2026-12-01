@@ -12,6 +12,7 @@
   const eur = (x) => nf0.format(Math.round(x)) + " €";
   const eurM = (x) => (Math.abs(x) < 10 ? nf2.format(x) + " €" : eur(x)); // al mes: 2,99 € y no 3 €
   const nf2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
+  const exacto = (x) => (Math.round(x * 100) % 100 ? nf2.format(x) : nf0.format(Math.round(x))) + " €"; // lo cobrado: céntimos solo si los hay
   const nf4 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -345,17 +346,18 @@
   }
 
   // ---------- Lo que puedes ahorrar: solo cosas concretas (assets/extracto.js las deja en window.FeehundAhorro) ----------
-  // Un cobro repetido (te lo devuelven una vez), un servicio que pagas dos veces (al mes) y las comisiones del banco.
+  // Un cobro repetido (te lo devuelven una vez), un servicio que pagas dos veces (al mes) y las comisiones del banco
+  // (lo cobrado en el extracto; la que se puede reclamar va aparte, con «Te lo pueden devolver»).
   function ahorro(sec) {
     const L = (window.FeehundAhorro || []).filter((x) => x && x.v > 0);
     if (!L.length) { const p = document.createElement("p"); p.className = "pg-q"; p.textContent = T.ahorroNada; sec.appendChild(p); return; }
     const ul = document.createElement("ul"); ul.className = "pg-rk pg-rk--fin";
     L.forEach((x) => {
       const li = document.createElement("li");
-      li.appendChild(logo({ n: x.n, id: x.id, com: x.k === "extracto" }));
+      li.appendChild(logo({ n: x.n, id: x.id, com: x.k === "extracto" || x.k === "reclamar" }));
       const nom = document.createElement("span"); nom.className = "pg-nom"; nom.textContent = x.n;
-      const sm = document.createElement("small"); sm.textContent = x.k === "vez" ? T.devolver : x.k === "extracto" ? T.enExtracto : T.alAno; nom.appendChild(sm);
-      const val = document.createElement("span"); val.className = "pg-val"; val.textContent = eurM(x.v);
+      const sm = document.createElement("small"); sm.textContent = x.k === "vez" || x.k === "reclamar" ? T.devolver : x.k === "extracto" ? T.enExtracto : T.alAno; nom.appendChild(sm);
+      const val = document.createElement("span"); val.className = "pg-val"; val.textContent = x.k === "extracto" || x.k === "reclamar" ? exacto(x.v) : eurM(x.v);
       li.append(nom, val); ul.appendChild(li);
     });
     sec.appendChild(ul);
