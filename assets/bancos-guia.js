@@ -6,9 +6,9 @@
   const caja = document.getElementById("xBk"); if (!caja) return;
   const L = ["es", "ca", "en"].indexOf(document.documentElement.lang) >= 0 ? document.documentElement.lang : "es";
   const TX = {
-    es: { app: "En la app", web: "En la web", fmt: (f) => "Se descarga en " + f + ".", meses: (n) => n === 1 ? "Cada archivo es de un mes." : "Hasta " + n + " meses.", rev: (b, f) => "Comprobado el " + f + " con la ayuda oficial de " + b + ".", sin: (b) => "Todavía no tenemos comprobados los pasos de " + b + ".", otro: "Cambiar de banco", cerrarX: "Borrar y cerrar", nada: "No lo tenemos todavía.", o: " o " },
-    ca: { app: "A l'app", web: "Al web", fmt: (f) => "Es descarrega en " + f + ".", meses: (n) => n === 1 ? "Cada fitxer és d'un mes." : "Fins a " + n + " mesos.", rev: (b, f) => "Comprovat el " + f + " amb l'ajuda oficial de " + b + ".", sin: (b) => "Encara no tenim comprovats els passos de " + b + ".", otro: "Canviar de banc", cerrarX: "Esborrar i tancar", nada: "Encara no el tenim.", o: " o " },
-    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help (steps in Spanish).", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or " },
+    es: { app: "En la app", web: "En la web", fmt: (f) => "Se descarga en " + f + ".", meses: (n) => n === 1 ? "Cada archivo es de un mes." : "Hasta " + n + " meses.", rev: (b, f) => "Comprobado el " + f + " con la ayuda oficial de " + b + ".", sin: (b) => "Todavía no tenemos comprobados los pasos de " + b + ".", otro: "Cambiar de banco", cerrarX: "Borrar y cerrar", nada: "No lo tenemos todavía.", o: " o ", sinApp: "No tenemos los pasos de la app." },
+    ca: { app: "A l'app", web: "Al web", fmt: (f) => "Es descarrega en " + f + ".", meses: (n) => n === 1 ? "Cada fitxer és d'un mes." : "Fins a " + n + " mesos.", rev: (b, f) => "Comprovat el " + f + " amb l'ajuda oficial de " + b + ".", sin: (b) => "Encara no tenim comprovats els passos de " + b + ".", otro: "Canviar de banc", cerrarX: "Esborrar i tancar", nada: "Encara no el tenim.", o: " o ", sinApp: "No tenim els passos de l'app." },
+    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help (steps in Spanish).", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or ", sinApp: "We don't have the app steps." },
   }[L];
   const general = document.getElementById("xBkGeneral"), etiqueta = caja.querySelector(".bk-l"), q = document.getElementById("xBkQ"), lista = document.getElementById("xBkLista"), pasos = document.getElementById("xBkPasos");
   const raiz = (document.currentScript && document.currentScript.dataset.root) || "../";
@@ -102,6 +102,8 @@
       if (c.meses) extra.push(TX.meses(c.meses));
       if (extra.length) pasos.appendChild(el("p", "bk-x", extra.join(" ")));
     }
+    // En el móvil, si solo hay pasos de la web, se dice que no tenemos los de la app (se apaga sola cuando existan)
+    if (b.web && !b.app) pasos.appendChild(el("p", "bk-x x-mov", TX.sinApp));
     // Lo que el banco no permite o su límite importante (comprobado en su fuente oficial)
     if (b.nota) pasos.appendChild(el("p", "bk-nota", b.nota));
     if (alguno || b.nota) pasos.appendChild(el("p", "bk-rev", TX.rev(b.n, fecha(b.revisado))));
