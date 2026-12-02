@@ -342,7 +342,21 @@ async function redPrimero(event, clave) {
   }
 }
 
-const servir = (event, url, clave) => (DEL_MOTOR.test(url.pathname) ? cachePrimero(event, clave) : redPrimero(event, clave));
+// Una versión que esta copia no tiene («ingresos.js?v=NUEVA» con la copia guardada en «?v=VIEJA»): es que se acaba de
+// publicar y este service worker aún es el de antes. Va a la red y no se guarda (la copia es de su versión); sin
+// conexión, la de la copia. Así un cambio se ve en la primera visita y no en la segunda.
+async function otraVersion(event, clave) {
+  try {
+    const r = await fetch(event.request);
+    if (r.ok) return r;
+  } catch { /* sin conexión: la copia */ }
+  const guardada = await caches.open(CACHE).then((c) => c.match(clave, { ignoreVary: true }));
+  if (guardada) return guardada;
+  return fetch(event.request);
+}
+// data/ (diccionario de comercios, bancos, tarifas) no lleva «?v=»: va a la red primero y la copia queda para sin conexión
+const servir = (event, url, clave) => (url.search && clave !== url.href ? otraVersion(event, clave)
+  : DEL_MOTOR.test(url.pathname) && !url.pathname.startsWith('/data/') ? cachePrimero(event, clave) : redPrimero(event, clave));
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
