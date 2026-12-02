@@ -5,7 +5,7 @@
 //   ACTUALIZAR_RECURSOS=1 node --test tests/unit/worker-montaje.test.mjs
 // La versión es una huella de todos los archivos de las listas: cambia en cuanto cambia cualquiera de ellos.
 globalThis.RECURSOS_EXTRACTO = {
-  version: '76e09185b6a3',
+  version: '4c1d4539fb52',
   // Página, fuentes, motor, núcleo, lectores y textos: se guardan al instalar.
   PAGINA: [
     '/extracto/',
@@ -37,7 +37,7 @@ globalThis.RECURSOS_EXTRACTO = {
     '/assets/extracto/graficas.js',
     '/assets/extracto/graficas.js?v=20261201213125',
     '/assets/extracto/ingresos.js',
-    '/assets/extracto/ingresos.js?v=20261202100000',
+    '/assets/extracto/ingresos.js?v=20261202180000',
     '/assets/extracto/lectores/camt053.js',
     '/assets/extracto/lectores/csv.js',
     '/assets/extracto/lectores/formato.js',

@@ -511,11 +511,11 @@
     if (seg && seg.v > 0) L.push([T.cSegT(seg.c.nombre), T.cSegL(eur(seg.v))]);
     return L;
   }
-  // «Ver en Gastos»: abre Gastos, Resumen, y baja hasta «Para revisar»
+  // «Ver en Gastos»: abre Gastos, Resumen, y baja hasta «Pagos fijos al mes» (si no está, a «Para revisar»)
   function irARevisar() {
     const b = document.querySelector('#pgMain button[data-m="g"]'); if (b) b.click();
     const r = document.querySelector('#pgTabs button[data-t="r"]'); if (r && r.getAttribute("aria-selected") !== "true") r.click();
-    setTimeout(() => { const h = $("xHacerH"); if (h) h.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80);
+    setTimeout(() => { const h = $("pgRes") || $("xHacerH"); if (h) h.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80);
   }
   // Lo que entró un mes, por tipo (Transferencias, Bizums…), y lo que salió: pagos fijos, compras, envíos y otros pagos
   function ingresosDelMes(k) {
