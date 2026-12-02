@@ -528,11 +528,20 @@
     [["dia", T.compras], ["envios", T.envios], ["otros", T.otrosP]].forEach(([g, n]) => { const L = gm && gm.cub[g] ? Object.values(gm.cub[g]) : []; if (!L.length) return; const movs = [].concat(...L.map((x) => x.movs)); out.push({ n, v: L.reduce((a, x) => a + x.v, 0), c: movs.length, movs }); });
     return out.sort((a, b) => b.v - a.v);
   }
+  // Con menos de 3 meses, Balance repite arriba la frase del perro y «Añadir más meses» (el de Gastos, #xMasMeses, manda)
+  function perroMeses(box) {
+    const mas = $("xMasMeses"), perro = document.querySelector("#xRes .r3 .r3-perro"), top = box.querySelector(".r3-top");
+    if (!mas || mas.hidden || !perro || !top) return;
+    const copia = perro.cloneNode(true); copia.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+    const b = el("button", "r3-link", mas.textContent); b.type = "button"; b.addEventListener("click", () => mas.click());
+    top.after(copia, b);
+  }
   function resumenBal(box) {
     box.textContent = "";
     if (!G || !I) { const top = el("div", "r3-top"); const pill = $("xMeses"); top.appendChild(el("span", "r3-meses", pill ? pill.textContent : "")); box.appendChild(top); return; }
     const entra = I.entra, queda = entra - G.total, pct = entra > 0 ? (G.fijosT / entra) * 100 : 0;
     cabeza(box, queda >= 0 ? T.quedaMes : T.faltaMes, eur(Math.abs(queda)), T.enCuenta, entra > 0 ? T.fijosDe100(eur(pct)) : null, pct < 50);
+    perroMeses(box);
     const porMesG = {}; G.lista.forEach((m) => { porMesG[m.k] = m; });
     box.appendChild(seccionMeses({ t: T.mesNormal, v: queda, txt: firmado(queda) },
       I.lista.map((m, n) => {
