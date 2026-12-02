@@ -8,9 +8,9 @@
   const caja = document.getElementById("xBk"); if (!caja) return;
   const L = ["es", "ca", "en"].indexOf(document.documentElement.lang) >= 0 ? document.documentElement.lang : "es";
   const TX = {
-    es: { app: "En la app", web: "En la web", fmt: (f) => "Se descarga en " + f + ".", meses: (n) => n === 1 ? "Cada archivo es de un mes. Descarga los 3 últimos y añádelos." : "Hasta " + n + " meses.", rev: (b, f) => "Comprobado el " + f + " con la ayuda oficial de " + b + ".", sin: (b) => "Todavía no tenemos comprobados los pasos de " + b + ".", otro: "Cambiar de banco", cerrarX: "Borrar y cerrar", nada: "No lo tenemos todavía.", o: " o ", sinApp: "No tenemos los pasos de la app." },
-    ca: { app: "A l'app", web: "Al web", fmt: (f) => "Es descarrega en " + f + ".", meses: (n) => n === 1 ? "Cada fitxer és d'un mes. Descarrega els 3 últims i afegeix-los." : "Fins a " + n + " mesos.", rev: (b, f) => "Comprovat el " + f + " amb l'ajuda oficial de " + b + ".", sin: (b) => "Encara no tenim comprovats els passos de " + b + ".", otro: "Canviar de banc", cerrarX: "Esborrar i tancar", nada: "Encara no el tenim.", o: " o ", sinApp: "No tenim els passos de l'app." },
-    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month. Download the last 3 and add them." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help.", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or ", sinApp: "We don't have the app steps." },
+    es: { app: "En la app", web: "En la web", fmt: (f) => "Se descarga en " + f + ".", meses: (n) => n === 1 ? "Cada archivo es de un mes. Descarga los 3 últimos y añádelos." : "Hasta " + n + " meses.", rev: (b, f) => "Comprobado el " + f + " con la ayuda oficial de " + b + ".", sin: (b) => "Todavía no tenemos comprobados los pasos de " + b + ".", otro: "Cambiar de banco", cerrarX: "Borrar y cerrar", nada: "No lo tenemos todavía.", o: " o ", sinApp: "No tenemos los pasos de la app.", sinWeb: "No tenemos los pasos de la web." },
+    ca: { app: "A l'app", web: "Al web", fmt: (f) => "Es descarrega en " + f + ".", meses: (n) => n === 1 ? "Cada fitxer és d'un mes. Descarrega els 3 últims i afegeix-los." : "Fins a " + n + " mesos.", rev: (b, f) => "Comprovat el " + f + " amb l'ajuda oficial de " + b + ".", sin: (b) => "Encara no tenim comprovats els passos de " + b + ".", otro: "Canviar de banc", cerrarX: "Esborrar i tancar", nada: "Encara no el tenim.", o: " o ", sinApp: "No tenim els passos de l'app.", sinWeb: "No tenim els passos del web." },
+    en: { app: "In the app", web: "On the website", fmt: (f) => "Downloads as " + f + ".", meses: (n) => n === 1 ? "Each file covers one month. Download the last 3 and add them." : "Up to " + n + " months.", rev: (b, f) => "Checked on " + f + " against " + b + "'s official help.", sin: (b) => "We have not checked the steps for " + b + " yet.", otro: "Change bank", cerrarX: "Clear and close", nada: "Not available yet.", o: " or ", sinApp: "We don't have the app steps.", sinWeb: "We don't have the website steps." },
   }[L];
   const general = document.getElementById("xBkGeneral"), etiqueta = caja.querySelector(".bk-l"), q = document.getElementById("xBkQ"), lista = document.getElementById("xBkLista"), pasos = document.getElementById("xBkPasos");
   const raiz = (document.currentScript && document.currentScript.dataset.root) || "../";
@@ -106,6 +106,8 @@
     }
     // En el móvil, si solo hay pasos de la web, se dice que no tenemos los de la app (se apaga sola cuando existan)
     if (b.web && !b.app) pasos.appendChild(el("p", "bk-x x-mov", TX.sinApp));
+    // y al revés en pantallas grandes: si solo hay pasos de la app, se dice que no tenemos los de la web
+    if (b.app && !b.web) pasos.appendChild(el("p", "bk-x x-desk", TX.sinWeb));
     // Lo que el banco no permite o su límite importante (comprobado en su fuente oficial)
     const nota = L === "es" ? b.nota : b["nota_" + L];
     if (nota) pasos.appendChild(el("p", "bk-nota", nota));
