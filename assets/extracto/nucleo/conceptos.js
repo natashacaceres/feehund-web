@@ -373,7 +373,8 @@ function clasificarSinCache(m, imp, dic) {
   if (/(?:^|\s)PP\s?\*\s?\d{4}(?:\s|$)/.test(n)) return res('excluido', 'excluido:retencion_temporal', { motivo: 'retencion_temporal' });
 
   // Transferencias a otra persona (las que no van a un comercio conocido)
-  const transferencia = algun(set, ['TRANSFERENCIA', 'TRANSF']) || /\bTRANS\./.test(n) || hayFrase(tokens, 'TRANSFER TO')
+  const transferencia = algun(set, ['TRANSFERENCIA', 'TRANSFERENCIAS', 'TRANSF', 'TRF']) || /\bTRANS\./.test(n) || hayFrase(tokens, 'TRANSFER TO')
+    || hayFrase(tokens, 'OUTGOING TRANSFER')
     || cc === '04' || tt.has('TRANSFER');
 
   const coinc = buscar(tokens, dic);

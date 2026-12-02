@@ -1044,7 +1044,9 @@
   function subirCifra(nodo, total) {
     if (!(total > 0) || matchMedia("(prefers-reduced-motion: reduce)").matches || typeof requestAnimationFrame !== "function") return;
     const dur = 800, t0 = performance.now(), fin = e0(total) + " €";
+    delete nodo.dataset.fija; // Gastos (ingresos.js) la fija con su cifra: entonces la animación se para y no la pisa
     const paso = (t) => {
+      if (nodo.dataset.fija) return;
       const k = Math.min(1, (t - t0) / dur), suave = 1 - Math.pow(1 - k, 3);
       nodo.textContent = k < 1 ? e0(total * suave) + " €" : fin;
       if (k < 1) requestAnimationFrame(paso);

@@ -178,10 +178,11 @@
     // la pensión antes que la nómina (algunos bancos escriben «NOMINA» delante de la pensión); también en catalán (PENSIÓ)
     if (/\bSEPE\b|SEGURIDAD SOCIAL|SEG\.? SOCIAL|\bINSS\b|\bTGSS\b|\bPRESTACI[ÓO]|\bPENSI[ÓO]|INGRESO M[ÍI]NIMO|CLASES PASIVAS|HABERES PASIVOS/.test(u)) { m = u.match(/DE\s+(.+?)(?:,| CONCEPTO|$)/); return { t: "ayudas", n: m ? titulo(m[1]) : T.tipos.ayudas }; }
     if (/N[ÓÒO]MINA|\bSALARIO\b|\bSUELDO\b|\bHABERES\b|\bPAYROLL\b|\bSALARY\b/.test(u)) { m = u.match(DE_QUIEN); return { t: "nomina", n: m ? titulo(m[1]) : T.tipos.nomina }; }
-    if ((m = u.match(/^BIZUM DE\s+(.+?)(?: CONCEPTO|,|$)/))) return { t: "bizum", n: titulo(m[1]) };
+    if (/\bBIZUM\b/.test(u)) { m = u.match(/\bBIZUM\b(?:\s+(?:RECIBIDO|RECIBIDA|REBUT|REBUDA|RECEIVED))?(?:\s+(?:DE|FROM))?\s+(.+?)(?: CONCEPTO| CONCEPTE|,|$)/); return { t: "bizum", n: m ? titulo(m[1]) : T.tipos.bizum }; }
     if (/INGRESO (EN )?EFECTIVO|DEP[ÓO]SITO EN EFECTIVO|INGRESO CAJERO/.test(u)) return { t: "efectivo", n: T.efectivo };
     if (/ABONO .*TARJETA|REGULARIZACI[ÓO]N|DEVOLUCI[ÓO]N|RETROCESI[ÓO]N|REEMBOLSO|ANULACI[ÓO]N/.test(u)) return { t: "devolucion", n: T.devolTarjeta };
-    if ((m = u.match(/TRANSFER[EÈ]NCIA(?: INMEDIATA| REBUDA)?(?: RECIBIDA)? DE\s+(.+?)(?:,| CONCEPTO| CONCEPTE|$)/) || u.match(DE_FUERA))) return { t: "transfer", n: titulo(m[1]) };
+    if ((m = u.match(/(?:TRANSFER[EÈ]NCIA|TRANSF\.?|TRF\.?)(?: INMEDIATA| IMMEDIATA| REBUDA| RECIBIDA| SEPA| A SU FAVOR)* (?:DE|DESDE)\s+(.+?)(?:,| CONCEPTO| CONCEPTE|$)/) || u.match(DE_FUERA))) return { t: "transfer", n: titulo(m[1]) };
+    if (/^TRANSF|\bTRANSFER[EÈ]NCIA\b|\bTRANSF\b|\bTRF\b/.test(u)) return { t: "transfer", n: T.tipos.transfer };
     return { t: "otros", n: titulo(u.replace(/\d[\d\/.\- ]{3,}/g, "").slice(0, 40)) || T.tipos.otros };
   }
 
@@ -374,6 +375,14 @@
   let G = null;
   const DIA = { super: "superM", fuera: "fueraM", domicilio: "domicilioM", ropa: "ropa", ocio: "ocio", suscr: "ocio", transporte: "transporte", salud: "salud", online: "online", otro: "tiendas" };
   const clave = (m) => m.fecha + "|" + m.importe + "|" + m.concepto;
+  // Bizum y transferencias, los escriba como los escriba el banco («ENVIO BIZUM A…», «BIZUM ENVIADO…», «TRANSF. A FAVOR DE…»)
+  const ENVIO = /\bBIZUM\b|^TRANSF|\bTRANSFER[EÈ]NCIA\b|\bTRANSF\b|\bTRF\b|A FAVOR DE|\bTRANSFER TO\b|OUTGOING TRANSFER/;
+  const MARCAS = /\b(?:BIZUM|ENVIO|ENVIADO|ENVIADA|ENVIAT|TRANSFER[EÈ]NCIA|TRANSFERENCIAS|TRANSF|TRF|TRANSFER|OUTGOING|EMITIDA|EMESA|INMEDIATA|IMMEDIATA|SEPA|ORDEN|OTRA ENTIDAD|A FAVOR DE|A FAVOR|TO|A|AL|PARA)\b\.?/g;
+  function aQuien(u) {
+    const f = u.match(/A FAVOR DE\s+(.+?)(?:\s+CONCEPTO|,|$)/) || u.match(/\bTRANSFER TO\s+(.+?)(?:\s+REF|,|$)/);
+    const x = limpio((f ? f[1] : u.replace(/\s+CONCEPTO.*$|,.*$/, "")).replace(MARCAS, " ").replace(/\d[\d\/.\- ]{3,}/g, " ")).slice(0, 36);
+    return x ? titulo(x) : "";
+  }
   function calcGastos(r, todos) {
     const per = (r.lectura && r.lectura.periodo) || {}, meses = per.meses || 12, repe = window.FeehundRepe || { items: [], total: 0 };
     const porId = {}; (r.cobros || []).forEach((c) => { porId[c.id] = c; });
@@ -388,8 +397,8 @@
       if (saltar.has(clave(m))) { const mk = m.fecha.slice(0, 7), f = fijMes[mk] || (fijMes[mk] = { v: 0, movs: [] }); f.v -= m.importe; f.movs.push(m); const n = fijoN[clave(m)] || nombreMov(m); meter(porMes[mk] || (porMes[mk] = {}), "fijos", n.toUpperCase(), n, null, m); return; }
       const u = String(m.concepto || "").toUpperCase(), sct = m.c && m.c.s;
       let g, k, n, d = null;
-      if (sct !== "tarjeta" && /^BIZUM|^TRANSFERENCIA|A FAVOR DE/.test(u)) {
-        const f = u.match(/A FAVOR DE\s+(.+?)(?:\s+CONCEPTO|,|$)/); n = f ? titulo(f[1]) : titulo(u.replace(/ CONCEPTO.*$/, "").slice(0, 36)); g = "envios"; k = n.toUpperCase(); d = /^BIZUM/.test(u) ? "bizum" : "transfer";
+      if (sct === "bizum" || sct === "transfer" || (sct !== "tarjeta" && ENVIO.test(u))) {
+        d = sct === "bizum" || /\bBIZUM\b/.test(u) ? "bizum" : "transfer"; n = aQuien(u) || (d === "bizum" ? T.bizum : T.transfer); g = "envios"; k = n.toUpperCase();
       } else if (/CAJERO|REINTEGRO|RETIRADA (DE )?EFECTIVO|DISPOSICION (DE )?EFECTIVO|\bATM\b/.test(u)) { g = "otros"; k = "efectivo"; n = T.efectivoS; }
       else if (sct === "tarjeta" || sct === "impuestos" || sct === "comisiones") { g = "otros"; k = sct; n = T[sct]; }
       else if (sct === "casa" || sct === "vivienda") { g = "otros"; k = "recibos"; n = T.recibosCasa; }
@@ -616,7 +625,7 @@
   function pintarGastos() {
     if (!G) return;
     const L = $("xCifraL"), C = $("xCifra"), K = $("xCalc");
-    const poner = () => { if (L) L.textContent = T.gastasMes; if (C) C.textContent = eur(G.total); if (K) { K.textContent = T.alAnoTot(eur(G.total * 12)); K.hidden = false; } };
+    const poner = () => { if (L) L.textContent = T.gastasMes; if (C) { C.dataset.fija = "1"; C.textContent = eur(G.total); } if (K) { K.textContent = T.alAnoTot(eur(G.total * 12)); K.hidden = false; } };
     poner(); setTimeout(poner, 900); // después de que la cifra de siempre termine de subir
     // Pagos fijos: el bloque «Sigues pagando» de graficas.js, con su suma en la cabecera
     const pr = $("pgRes");

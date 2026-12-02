@@ -96,8 +96,8 @@
     ["impuestos", /A\.E\.A\.T|HACIENDA|AYUNTAMIENTO|AJUNTAMENT|TRIBUT/],
     ["comisiones", /COMISION|GASTOS DE RECLAMACION/],
     ["tarjeta", /LIQUIDACION DE LA TARJETA|RECOBRO DE LIQUIDACION/],
-    ["bizum", /^BIZUM/],
-    ["transfer", /^TRANSFERENCIA/],
+    ["bizum", /\bBIZUM\b/],
+    ["transfer", /^TRANSF|\bTRANSFER[EÈ]NCIA\b|\bTRANSF\b|\bTRF\b|A FAVOR DE|\bTRANSFER TO\b|OUTGOING TRANSFER/],
   ];
   function comercio(c) {
     // sin el número de tarjeta tapado (5402XXXXXXXX1234): ni se enseña ni sale del móvil
@@ -105,7 +105,7 @@
     let m = u.match(/COMPRA EN (.*?), CON LA/); if (m) return m[1].replace(/^SQ \*|^SUMUP \*\*/, "").trim();
     m = u.match(/^RECIBO (.*?) Nº/); if (m) return m[1].replace(/^GC RE /, "").replace(/,? S\.?L\.?U?\.?|,? S\.A\.?/g, "").trim();
     m = u.match(/A FAVOR DE (.*)/); if (m) return m[1].trim();
-    if (/^BIZUM/.test(u)) return "BIZUM";
+    if (/\bBIZUM\b/.test(u)) return "BIZUM";
     if (/IMPUESTO|A\.E\.A\.T/.test(u)) return "HACIENDA";
     return u.replace(/^(COMPRA|PAGO)( CON)? (TARJETA|TARJ\.?|TJ\.?)( DEBITO| CREDITO)?\s+|^(RECIBO|ADEUDO|CARGO)( SEPA)?\s+/, "").replace(/ \d{4} \d{4}.*$/, "").slice(0, 40);
   }
@@ -127,6 +127,8 @@
     try {
       const r = motor.mod.clasificar({ concepto, importe: -1 }, motor.dic);
       if (r.tipo === "excluido") return r.sector || null;
+      if (r.tipo === "bizum") return "bizum"; // un Bizum es Bizum lo escriba como lo escriba el banco
+      if (r.tipo === "transferencia") return "transfer";
       return r.comercio && CAT_SECTOR[r.comercio.categoria] || null;
     } catch (e) { return null; }
   }
@@ -250,6 +252,9 @@
   }
   const datosPregunta = () => (NEG ? { negocio: datosNeg } : { movimientos: envio() });
   const gratisUsada = () => { try { return !!localStorage.getItem(GRATIS); } catch (e) { return false; } };
+  // Un número al azar de este navegador (no dice nada de la persona): así la pregunta gratis es de cada persona y no de
+  // toda la gente que comparte la conexión (una casa, los datos móviles)
+  const quien = () => { try { let q = localStorage.getItem("fh-quien"); if (!q) { const a = new Uint8Array(9); crypto.getRandomValues(a); q = [...a].map((x) => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("fh-quien", q); } return q; } catch (e) { return ""; } };
   const api = async (ruta, cuerpo) => {
     try { const r = await fetch(ROOT + "api/ia/" + ruta, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) }); return { ok: r.ok, d: await r.json().catch(() => ({})) }; }
     catch (e) { return { ok: false, d: {} }; }
@@ -352,7 +357,7 @@
     if (gratisUsada()) { burbuja("tu", t); planesEnChat(); return; }
     burbuja("tu", t);
     const pensando = olfateando();
-    const r = await api("pregunta-gratis", Object.assign({ pregunta: t, idioma: LANG }, datosPregunta()));
+    const r = await api("pregunta-gratis", Object.assign({ pregunta: t, idioma: LANG, quien: quien() }, datosPregunta()));
     pensando.remove();
     if (!r.ok) {
       if (r.d.error === "gratis_usada") { try { localStorage.setItem(GRATIS, "1"); } catch (e) {} planesEnChat(); return; }

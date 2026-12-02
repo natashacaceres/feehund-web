@@ -152,13 +152,18 @@
   }
   addEventListener("scroll", () => tip(null, ""), { passive: true });
 
+  // La casa: alquiler, hipoteca y lo que la persona dijo que es su casa. Apple: lo que se paga a Apple aunque el
+  // diccionario no sepa qué servicio es (compras en el App Store, «APPLE.COM/BILL»…)
+  const CASA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>';
   function logo(it) {
     const s = document.createElement("span"); s.className = "pg-logo";
     const ini = () => { s.classList.add("pg-logo--ini"); s.textContent = it.com ? "€" : (it.n || "?").trim().charAt(0).toUpperCase(); };
-    if (it.com || !it.id) { ini(); if (it.com) s.classList.add("pg-logo--com"); return s; }
+    if (!it.com && (it.id === "alquiler" || it.id === "hipoteca" || it.cat === "vivienda")) { s.classList.add("pg-logo--ini", "pg-logo--casa"); s.innerHTML = CASA; return s; }
+    const id = !it.com && !it.id && /\bAPPLE\b|\bITUNES\b/i.test(it.n || "") ? "apple" : it.id;
+    if (it.com || !id) { ini(); if (it.com) s.classList.add("pg-logo--com"); return s; }
     const img = document.createElement("img"); img.alt = ""; img.width = 40; img.height = 40; img.decoding = "async";
     img.addEventListener("error", ini, { once: true });
-    img.src = ROOT + "assets/logos/" + String(it.id).replace(/_/g, "-") + ".png";
+    img.src = ROOT + "assets/logos/" + String(id).replace(/_/g, "-") + ".png";
     s.appendChild(img); return s;
   }
 

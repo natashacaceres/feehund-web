@@ -22,7 +22,9 @@ import { limpiarNegocio, HERRAMIENTAS_NEGOCIO, ejecutarNegocio, instruccionesNeg
 
 const MODELO = 'claude-opus-5-5';
 // La primera pregunta es gratis: 1 por persona (IP) y día, y un tope global al día.
-const GRATIS = { porIp: 1, porDia: 300 };
+// Una pregunta gratis por persona (su navegador) y día, y como mucho 5 por conexión: en una casa o con datos móviles
+// muchas personas comparten la misma IP y antes la primera dejaba sin pregunta a las demás
+const GRATIS = { porIp: 5, porDia: 300 };
 function limpiarMovs(b) {
   return (Array.isArray(b.movimientos) ? b.movimientos : []).slice(0, 6000).map((m, n) => ({
     id: String(m.id || 'm' + n).slice(0, 20), f: String(m.f || '').slice(0, 10), c: String(m.c || '').slice(0, 200),
@@ -293,16 +295,19 @@ export async function onRequestPost({ request, env, params }) {
     const hoyEs = new Date().toISOString().slice(0, 10);
     const kIp = 'ia:gratis:' + hoyEs + ':' + await huella('ip' + (request.headers.get('CF-Connecting-IP') || 'local'));
     const kDia = 'ia:gratis-total:' + hoyEs;
-    const nIp = +((await env.FEEHUND_KV.get(kIp)) || 0), nDia = +((await env.FEEHUND_KV.get(kDia)) || 0);
+    // kIp guarda los navegadores (con huella) que ya han preguntado hoy desde esta conexión; antes era un número
+    const reg = await env.FEEHUND_KV.get(kIp), nDia = +((await env.FEEHUND_KV.get(kDia)) || 0);
+    let navs = []; try { const x = JSON.parse(reg || '[]'); navs = Array.isArray(x) ? x : Array(Math.max(0, +x || 0)).fill(''); } catch (e) { navs = []; }
+    const nav = String(b.quien || '').replace(/[^a-z0-9]/gi, '').slice(0, 24), hNav = nav ? (await huella('nav' + nav)).slice(0, 12) : '';
     const porIp = env.IA_PRUEBAS === '1' ? 50 : GRATIS.porIp; // en pruebas, el tope lo pone el navegador
-    if (nIp >= porIp || nDia >= GRATIS.porDia) return json({ error: 'gratis_usada' }, 402);
+    if (navs.indexOf(hNav) >= 0 || navs.length >= porIp || nDia >= GRATIS.porDia) return json({ error: 'gratis_usada' }, 402);
     const pregunta = String(b.pregunta || '').trim().slice(0, 400) + ({ ca: '\n\n(Respon en català. Escriu els imports com 1.307,00 €.)', en: '\n\n(Answer in English. Write amounts like 1.307,00 €.)' }[b.idioma] || '');
     if (!pregunta) return json({ error: 'vacia' }, 400);
     const neg = limpiarNegocio(b.negocio), movs = neg ? [] : limpiarMovs(b);
     if (!neg && !movs.length) return json({ error: 'sin_movimientos' }, 400);
     const res = await preguntar(env, movs, pregunta, [], neg, (await huella('apr' + (request.headers.get('CF-Connecting-IP') || 'local'))).slice(0, 8));
     if (res.error) return json({ error: res.error, estado: res.estado, detalle: res.detalle, uso: env.IA_PRUEBAS === '1' ? res.uso : undefined }, 502);
-    await env.FEEHUND_KV.put(kIp, String(nIp + 1), { expirationTtl: 2 * 86400 });
+    await env.FEEHUND_KV.put(kIp, JSON.stringify(navs.concat(hNav)), { expirationTtl: 2 * 86400 });
     await env.FEEHUND_KV.put(kDia, String(nDia + 1), { expirationTtl: 2 * 86400 });
     return json({ texto: res.texto, pagos: res.pagos, uso: env.IA_PRUEBAS === '1' ? res.uso : undefined });
   }
