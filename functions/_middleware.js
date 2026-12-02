@@ -35,44 +35,5 @@ export async function onRequest(context) {
     }
     return Response.redirect(url.origin + vieja[0], 301);
   }
-  return idiomaDelMovil(context, url);
-}
-
-// Idioma del móvil. Quien llega de fuera (WhatsApp, Instagram, un buscador) a una página en español que tiene
-// traducción y lleva el móvil en catalán o inglés va a esa página en su idioma (302). El destino sale del hreflang
-// de la propia página y antes se comprueba que existe. Nunca a robots ni con parámetros que no estén en PARAM_OK
-// (así la vuelta del pago, ?pregunta=ok y similares no se tocan). Lo que se elige con el selector se guarda un año
-// en la cookie nc-lang y siempre manda: solo se escribe cuando se pasa de una página a otra de distinto idioma.
-const ROBOT = /(?<!cu)bot|crawl|spider|slurp|facebookexternalhit|whatsapp|discord|lighthouse|inspectiontool|headless/i;
-const PARAM_OK = /^(utm_[a-z]+|fbclid|gclid|igshid|amigo)$/;
-const lenguaRuta = (p) => (/^\/ca(\/|$)/.test(p) ? "ca" : /^\/en(\/|$)/.test(p) ? "en" : "es");
-
-async function idiomaDelMovil(context, url) {
-  const req = context.request, h = req.headers;
-  if (req.method !== "GET" || (h.get("Sec-Fetch-Mode") || "navigate") !== "navigate" || /^\/(api|assets|data|vendor)\//.test(url.pathname)) return context.next();
-  let refRuta = null;
-  try { const r = new URL(h.get("Referer")); if (r.hostname === url.hostname) refRuta = r.pathname; } catch {}
-  const sfs = h.get("Sec-Fetch-Site");
-  const aqui = lenguaRuta(url.pathname);
-  if (refRuta !== null || sfs === "same-origin" || sfs === "same-site") {
-    const res = await context.next();
-    if (refRuta === null || lenguaRuta(refRuta) === aqui || (res.status !== 200 && res.status !== 304) || (res.status === 200 && !(res.headers.get("Content-Type") || "").includes("text/html"))) return res;
-    const out = new Response(res.body, res);
-    out.headers.append("Set-Cookie", "nc-lang=" + aqui + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly");
-    return out;
-  }
-  if (aqui !== "es" || ROBOT.test(h.get("User-Agent") || "")) return context.next();
-  for (const k of url.searchParams.keys()) if (!PARAM_OK.test(k)) return context.next();
-  const elegido = ((h.get("Cookie") || "").match(/(?:^|;\s*)nc-lang=(es|ca|en)(?:;|$)/) || [])[1];
-  const lengua = elegido || (h.get("Accept-Language") || "").split(",")[0].split(";")[0].trim().toLowerCase().split("-")[0];
-  if (lengua !== "ca" && lengua !== "en") return context.next();
-  const pagina = await context.env.ASSETS.fetch(new URL(url.pathname, url.origin));
-  if (pagina.status !== 200 || !(pagina.headers.get("Content-Type") || "").includes("text/html")) return context.next();
-  const m = (await pagina.text()).match(new RegExp('<link rel="alternate" hreflang="' + lengua + '-ES" href="([^"]+)"'));
-  let destino = null;
-  try { destino = m && new URL(m[1], url.origin).pathname; } catch {}
-  if (!destino || lenguaRuta(destino) !== lengua) return context.next();
-  const existe = await context.env.ASSETS.fetch(new URL(destino, url.origin)).then((r) => r.status === 200, () => false);
-  if (!existe) return context.next();
-  return new Response(null, { status: 302, headers: { Location: destino + url.search, "Cache-Control": "private, no-store", Vary: "Accept-Language, Cookie" } });
+  return context.next();
 }
