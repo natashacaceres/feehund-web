@@ -99,6 +99,17 @@
     ["bizum", /\bBIZUM\b/],
     ["transfer", /^TRANSF|\bTRANSFER[EÈ]NCIA\b|\bTRANSF\b|\bTRF\b|A FAVOR DE|\bTRANSFER TO\b|OUTGOING TRANSFER/],
   ];
+  // Palabras que dicen qué tipo de gasto es, en castellano, catalán e inglés (sin acentos)
+  const POR_PALABRAS = [
+    ["ropa", /\bROPA\b|\bROBA\b|\bMODA\b|COMPLEMENTOS|COMPLEMENTS|TEXTIL|ZAPATOS|ZAPATILLAS|CALZADO|\bSABATES|VESTIR|CLOTHING|CLOTHES|FASHION|\bSHOES|PERFUMERIA|PERFUMES|COSMETIC|ESTETICA|BELLEZA|BELLESA|PERRUQUERIA|PELUQUERIA|BARBERIA|BARBER/],
+    ["super", /SUPERMERCADO|SUPERMERCAT|HIPERMERCADO|ALIMENTACION|ALIMENTACIO|ALIMENTOS|FRUTERIA|FRUITERIA|CARNICERIA|CARNISSERIA|PESCADERIA|PEIXATERIA|COLMADO|GROCER/],
+    ["fuera", /RESTAURACION|RESTAURACIO|RESTAURANTES|HOSTELERIA|HOSTALERIA|\bBARES\b|CAFETERIAS|COMIDA RAPIDA|FAST FOOD|PASTISSERIA|FLECA/],
+    ["transporte", /TRANSPORTE|\bTRANSPORT\b|COMBUSTIBLE|CARBURANT|GASOLINA|GASOLEO|GASOIL|ESTACION DE SERVICIO|ESTACIO DE SERVEI|APARCAMIENTO|APARCAMENT|PARKING|PEAJE|PEATGE|AUTOPISTA|\bTAXI|TALLER MECANICO|\bFUEL\b|PETROL/],
+    ["salud", /\bSALUD\b|\bSALUT\b|SANIDAD|SANITAT|\bMEDICO|\bMEDICA\b|HOSPITAL|DENTISTA|FISIOTERAP|PARAFARMACIA|FARMACIA|FARMACIA|PHARMACY|\bHEALTH\b|OPTICA|OPTICA/],
+    ["ocio", /\bOCIO\b|\bOCI\b|ESPECTACULOS|ESPECTACLES|ENTRETENIMIENTO|VIAJES|VIATGES|AGENCIA DE VIAJE|\bHOTEL|ALOJAMIENTO|ALLOTJAMENT|DEPORTE|ESPORTS\b|LEISURE|TRAVEL|\bCINES?\b|LIBRERIA|LLIBRERIA/],
+    ["casa", /SUMINISTROS|SUBMINISTRAMENTS|ELECTRICIDAD|ELECTRICITAT|TELEFONIA|TELECOMUNICACION|COMUNIDAD DE PROPIETARIOS/],
+    ["otro", /ELECTRONICA|INFORMATICA|BRICOLAJE|BRICOLATGE|FERRETERIA|DECORACION|DECORACIO|MUEBLES|MOBLES|GRANDES ALMACENES|MASCOTAS|ANIMALES|JUGUETES|JOGUINES|PAPELERIA|PAPERERIA|FLORISTERIA|ESTANCO|ESTANC\b/],
+  ];
   function comercio(c) {
     // sin el número de tarjeta tapado (5402XXXXXXXX1234): ni se enseña ni sale del móvil
     const u = String(c || "").toUpperCase().replace(/\b\d{4,6}[X*•·]{4,10}\d{2,4}\b\s*/g, "").replace(/(COMPRA EN |^)\d{3,6}\s+(?=[A-Z])/, "$1"); // y el número de tienda («11667 BARCELONA ARENAS»)
@@ -138,6 +149,10 @@
     if (/IMPUEST|TRIBUT|DIPUTACI|AYUNTAMIENTO|AJUNTAMENT|HACIENDA|A\.E\.A\.T|\bAEAT\b/.test(u)) return { k, s: "impuestos" };
     const sm = delMotor(m.concepto); if (sm) return { k, s: sm };
     for (const [id, re] of SECTORES) if (re.test(id === "bizum" || id === "transfer" ? String(m.concepto).toUpperCase() : u)) return { k, s: id };
+    // Si no es una marca conocida, lo que ya dice el propio concepto (muchos bancos escriben el tipo de compra:
+    // «COMPRAS ROPA Y COMPLEMENTOS», «RESTAURACIÓN», «COMBUSTIBLE»): no se pregunta lo que ya está escrito
+    const sin = u.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    for (const [id, re] of POR_PALABRAS) if (re.test(sin)) return { k, s: id };
     const yo = mios()[k];
     return { k, s: yo && yo !== "persona" && yo !== "nose" ? yo : aprendido[normal(k)] || null, contestado: !!yo };
   }
