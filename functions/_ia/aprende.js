@@ -11,7 +11,10 @@
 //   apr:dic                   → { version, entradas: { NOMBRE: sector } }  (lo que se descarga el móvil)
 //   apr:dia:<AAAA-MM-DD>      → búsquedas hechas hoy (tope diario)
 
+import * as Tiendas from './tiendas.js';
+
 const MODELO = 'claude-haiku-5-5';
+const MODELO_FONDO = 'claude-sonnet-5-5'; // la revisión diaria, más a fondo y con más búsquedas
 export const GENTE_PARA_PUBLICAR = 3; // personas distintas antes de pasar al diccionario compartido
 const TOPE_DIA = 400; // búsquedas en la web al día, como mucho
 const POR_PREGUNTA = 3; // comercios que Feehund puede buscar en una pregunta
@@ -68,15 +71,15 @@ Reglas:
 - Si parece el nombre y apellidos de una persona particular, persona true, sector null, y no busques nada más.
 - Las siglas S.L., S.A. o SLU son de empresas, no de personas.`;
 
-async function buscarEnLaWeb(env, nombre) {
+async function buscarEnLaWeb(env, nombre, fondo = null) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21' },
     body: JSON.stringify({
-      model: env.APRENDE_MODELO || MODELO, max_tokens: 3000, system: INSTRUCCIONES,
-      tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 1, user_location: { type: 'approximate', country: 'ES' } }],
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
-      messages: [{ role: 'user', content: 'Texto del extracto: «' + nombre + '»' }],
+      model: fondo ? env.APRENDE_MODELO_FONDO || MODELO_FONDO : env.APRENDE_MODELO || MODELO, max_tokens: fondo ? 6000 : 3000, system: INSTRUCCIONES,
+      tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: fondo ? 4 : 1, user_location: { type: 'approximate', country: 'ES' } }],
+      output_config: { effort: fondo ? 'medium' : 'low', format: { type: 'json_schema', schema: ESQUEMA } },
+      messages: [{ role: 'user', content: 'Texto del extracto: «' + nombre + '»' + (fondo ? '\n\nYa se buscó una vez sin éxito: prueba otras búsquedas (el nombre sin la ciudad, con «S.L.», en directorios de empresas, en Google Maps). ' + fondo : '') }],
     }),
   });
   if (!r.ok) throw new Error('api ' + r.status);
@@ -96,6 +99,7 @@ async function publicar(env, nombre, sector) {
 export async function queEs(env, nombres, quien) {
   const kv = env.FEEHUND_KV, hoy = new Date().toISOString().slice(0, 10);
   const lista = [...new Set((Array.isArray(nombres) ? nombres : []).map(normal))].slice(0, POR_PREGUNTA);
+  if (Tiendas.hayBase(env)) return queEsD1(env, lista);
   const salida = [];
   for (const n of lista) {
     if (!sePuedeBuscar(n)) { salida.push({ comercio: n, sector: null, que: 'no se busca (Bizum, transferencia o similar)' }); continue; }
@@ -120,7 +124,10 @@ export async function queEs(env, nombres, quien) {
 /** El diccionario compartido que se descarga el móvil. */
 export async function diccionario(env) {
   const dic = JSON.parse((await env.FEEHUND_KV.get('apr:dic')) || '{"entradas":{}}');
-  return { version: dic.version || null, entradas: dic.entradas || {} };
+  if (!Tiendas.hayBase(env)) return { version: dic.version || null, entradas: dic.entradas || {} };
+  // Lo de antes (KV) y lo encontrado con fuente fiable (D1). Una búsqueda con fuente basta: no hacen falta 3 personas
+  const nuevas = await Tiendas.encontradas(env).catch(() => ({}));
+  return { version: new Date().toISOString().slice(0, 13), entradas: Object.assign({}, dic.entradas || {}, nuevas) };
 }
 
 // ---------- «¿Qué es…?»: lo que dice la gente en el chat de Feehund
@@ -130,7 +137,13 @@ export async function diccionario(env) {
 const VOTOS_DIA = 30; // por persona y día
 export async function votar(env, comercio, sector, quien) {
   const kv = env.FEEHUND_KV, n = normal(comercio).replace(/\b\d{4,6}X{4,10}\d{2,4}\b\s*/g, '').trim(), hoy = new Date().toISOString().slice(0, 10);
-  if (/\d{4}/.test(n) || !sePuedeBuscar(n) || !(sector === 'persona' || SECTORES_APRENDE[sector])) return { ok: false };
+  if (/\d{4}/.test(n) || !sePuedeBuscar(n) || !(sector === 'persona' || sector === 'nose' || SECTORES_APRENDE[sector])) return { ok: false };
+  if (Tiendas.hayBase(env)) { // la gente no siempre lo sabe: su respuesta es solo una pista para la revisión diaria
+    if ((await Tiendas.cuota(env, 'voto:' + quien + ':' + hoy, 1, VOTOS_DIA)) < 1) return { ok: false };
+    if (sector === 'persona') { await Tiendas.guardar(env, n, { persona: true }); return { ok: true }; } // por privacidad, basta con que lo diga uno
+    await Tiendas.votar(env, n, sector); return { ok: true };
+  }
+  if (sector === 'nose') return { ok: false };
   const kq = 'apr:vq:' + hoy + ':' + quien, hechos = +((await kv.get(kq)) || 0);
   if (hechos >= VOTOS_DIA) return { ok: false };
   await kv.put(kq, String(hechos + 1), { expirationTtl: 2 * 86400 });
@@ -159,6 +172,7 @@ export async function votar(env, comercio, sector, quien) {
 // se vuelve a filtrar). Caduca a los 120 días. Para investigar: listar el prefijo apr:u: y contar personas por nombre.
 const DESCONOCIDOS_MAX = 60;
 export async function apuntarDesconocidos(env, nombres, quien) {
+  if (Tiendas.hayBase(env)) return { ok: true }; // con D1 se cuentan en clasificarDesconocidos
   const kv = env.FEEHUND_KV, hoy = new Date().toISOString().slice(0, 10);
   const nuevos = [...new Set((Array.isArray(nombres) ? nombres : []).slice(0, 80).map(normal))]
     .filter((n) => sePuedeBuscar(n) && !/\d{3}|X{4}/.test(n) && n.split(' ').length <= 6);
@@ -207,6 +221,7 @@ export async function clasificarDesconocidos(env, nombres, quien) {
   const kv = env.FEEHUND_KV, hoy = new Date().toISOString().slice(0, 10), sectores = {};
   const lista = [...new Set((Array.isArray(nombres) ? nombres : []).slice(0, 80).map(normal))]
     .filter((n) => sePuedeBuscar(n) && !/\d{3}|X{4}/.test(n) && n.split(' ').length <= 6).slice(0, 60);
+  if (Tiendas.hayBase(env)) return clasificarD1(env, lista, quien);
   const sabidos = await Promise.all(lista.map(async (n) => [n, JSON.parse((await kv.get(await clave(n))) || 'null')]));
   const nuevos = [], sinBuscar = [];
   for (const [n, x] of sabidos) {
@@ -229,4 +244,83 @@ export async function clasificarDesconocidos(env, nombres, quien) {
   const r = await Promise.all(toca.map((n) => queEs(env, [n], quien).then((s) => s[0]).catch(() => null)));
   for (const s of r) if (s && s.sector) sectores[s.comercio] = s.sector;
   return sectores;
+}
+
+// ---------- Con la base D1 (diciembre 2026): primero investigamos nosotros, al momento y para todos ----------
+// 1. Lo ya sabido sale al momento. 2. Lo nuevo: el mapa de locales y, si no está, una búsqueda en internet, ahora mismo.
+// 3. Lo encontrado con fuente fiable vale para todos desde ya (diccionario compartido). Lo dudoso, solo para quien lo tiene.
+// 4. Lo que no se encuentra se pregunta a la persona (su respuesta es solo una pista) y queda para la revisión diaria.
+const BUSCAR_YA = 10, BUSCAR_PERSONA_DIA_D1 = 40, TOPE_DIA_D1 = 800;
+async function buscarUna(env, n, hoy) {
+  const del = await delMapa(env, n).catch(() => null);
+  if (del) { await Tiendas.guardar(env, n, { sector: del, que: 'local en el mapa de OpenStreetMap', confianza: 'alta', fuente: 'openstreetmap.org' }); return { sector: del, seguro: true }; }
+  if (!env.ANTHROPIC_API_KEY || (await Tiendas.cuota(env, 'web:' + hoy, 1, TOPE_DIA_D1)) < 1) return null;
+  let r; try { r = await buscarEnLaWeb(env, n); } catch (e) { console.log('aprende', String(e.message)); return null; }
+  const estado = await Tiendas.guardar(env, n, r);
+  return estado === 'encontrada' || estado === 'dudosa' ? { sector: r.sector, seguro: estado === 'encontrada', que: r.que } : { sector: null, persona: estado === 'persona' };
+}
+async function clasificarD1(env, lista0, quien) {
+  let lista = lista0;
+  const hoy = new Date().toISOString().slice(0, 10), sectores = {};
+  const yaPersonas = await Tiendas.personas(env, lista);
+  lista = lista.filter((n) => !yaPersonas.has(n)); // nombres de personas: ni se apuntan ni se vuelven a buscar
+  if (!lista.length) return sectores;
+  const filas = await Tiendas.ver(env, lista);
+  await Tiendas.apuntar(env, lista);
+  const nuevas = [];
+  for (const n of lista) {
+    const f = filas[n];
+    if (f && (f.estado === 'encontrada' || f.estado === 'dudosa') && f.sector) sectores[n] = f.sector;
+    else if (!f || (!f.buscada && f.estado === 'nueva')) nuevas.push(n);
+  }
+  const permitidas = quien ? await Tiendas.cuota(env, 'bq:' + quien + ':' + hoy, Math.min(BUSCAR_YA, nuevas.length), BUSCAR_PERSONA_DIA_D1) : 0;
+  const r = await Promise.all(nuevas.slice(0, permitidas).map((n) => buscarUna(env, n, hoy).catch(() => null)));
+  nuevas.slice(0, permitidas).forEach((n, i) => { if (r[i] && r[i].sector) sectores[n] = r[i].sector; });
+  return sectores;
+}
+async function queEsD1(env, lista) {
+  const hoy = new Date().toISOString().slice(0, 10), filas = await Tiendas.ver(env, lista), yaPersonas = await Tiendas.personas(env, lista), salida = [];
+  for (const n of lista) {
+    if (!sePuedeBuscar(n)) { salida.push({ comercio: n, sector: null, que: 'no se busca (Bizum, transferencia o similar)' }); continue; }
+    const f = filas[n];
+    if (yaPersonas.has(n) || (f && f.estado === 'persona')) { salida.push({ comercio: n, sector: null, que: 'parece una persona' }); continue; }
+    if (f && f.sector && (f.estado === 'encontrada' || f.estado === 'dudosa')) { salida.push({ comercio: n, sector: f.sector, que: f.que, seguro: f.estado === 'encontrada' }); continue; }
+    if (f && f.buscada) { salida.push({ comercio: n, sector: null, que: 'no se ha encontrado' }); continue; }
+    const r = await buscarUna(env, n, hoy).catch(() => null);
+    salida.push(r && r.sector ? { comercio: n, sector: r.sector, que: r.que || null, seguro: r.seguro } : { comercio: n, sector: null, que: r && r.persona ? 'parece una persona' : 'no se ha encontrado' });
+  }
+  return salida;
+}
+
+// ---------- La revisión diaria (la llama la tarea de cada hora; hace su trabajo una vez al día) ----------
+// Busca a fondo lo que no se encontró, primero lo que la gente dijo «No lo sé» y lo que más se ve. Los lunes manda
+// un resumen a AVISOS_CORREO: lo aprendido en la semana y lo que sigue sin encontrarse (para el diccionario oficial).
+const REVISAR_DIA = 25;
+export async function investigar(env, enviarCorreo) {
+  if (!Tiendas.hayBase(env)) return { base: false };
+  const hoy = new Date().toISOString().slice(0, 10), hecho = { revisadas: 0, encontradas: 0, informe: false };
+  if ((await Tiendas.cuota(env, 'revision:' + hoy, 1, 1)) === 1 && env.ANTHROPIC_API_KEY) {
+    await Tiendas.limpiar(env).catch(() => {});
+    for (const p of await Tiendas.pendientes(env, REVISAR_DIA)) {
+      let pista = '';
+      try { const v = JSON.parse(p.votos || '{}'); const t = Object.entries(v).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' (' + n + ')').join(', '); if (t) pista = 'Algunas personas creen que es: ' + t + '. Puede que se equivoquen: compruébalo.'; } catch (e) {}
+      let r; try { r = await buscarEnLaWeb(env, p.nombre, pista || ' '); } catch (e) { continue; }
+      const estado = await Tiendas.guardar(env, p.nombre, r);
+      hecho.revisadas++; if (estado === 'encontrada') hecho.encontradas++;
+    }
+  }
+  const lunes = new Date().getUTCDay() === 1;
+  if (lunes && env.AVISOS_CORREO && enviarCorreo && (await Tiendas.cuota(env, 'informe:' + hoy, 1, 1)) === 1) {
+    const desde = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), r = await Tiendas.resumen(env, desde);
+    const NOMBRE = { casa: 'Casa', super: 'Súper', fuera: 'Comer fuera', domicilio: 'Comida a domicilio', transporte: 'Transporte', ropa: 'Ropa', salud: 'Salud', ocio: 'Ocio', suscr: 'Suscripción', online: 'Tienda online', impuestos: 'Impuestos', otro: 'Tienda' };
+    const ESTADO = { encontrada: 'encontradas', dudosa: 'dudosas', sin_encontrar: 'sin encontrar', nueva: 'sin buscar aún', persona: 'nombres de personas (no guardados)' };
+    const linea = (f) => '- ' + f.nombre + (f.sector ? ' → ' + (NOMBRE[f.sector] || f.sector) : '') + (f.que ? ' (' + f.que + ')' : '') + (f.fuente ? ' · ' + f.fuente : '');
+    const falta = (f) => '- ' + f.nombre + ' · visto ' + f.vistos + ' veces' + (f.nose ? ' · «No lo sé» ' + f.nose : '') + (f.votos ? ' · la gente dice ' + f.votos : '');
+    const texto = ['Esta semana Feehund ha aprendido ' + r.nuevas.length + ' tiendas con fuente fiable.', '',
+      'En total: ' + Object.entries(r.estados).map(([k, n]) => n + ' ' + (ESTADO[k] || k)).join(' · '), '',
+      'Aprendidas esta semana:', ...r.nuevas.slice(0, 40).map(linea), '',
+      'Siguen sin encontrarse (las más vistas):', ...r.faltan.slice(0, 40).map(falta)].join('\n');
+    try { await enviarCorreo(env, { para: env.AVISOS_CORREO, asunto: 'Feehund · tiendas aprendidas esta semana', texto, idem: 'aprende-' + hoy }); hecho.informe = true; } catch (e) { hecho.informe = 'error ' + (e.codigo || e.message); }
+  }
+  return hecho;
 }

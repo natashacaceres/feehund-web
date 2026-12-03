@@ -980,7 +980,8 @@
             const m = leerTuyos(); deRecibo.forEach((x) => { m[x.k] = x.op; if (x.texto) m["txt:" + x.k] = x.texto; }); try { localStorage.setItem(TUYOS, JSON.stringify(m)); } catch (e) {}
             deComercio.forEach((x) => {
               window.FeehundComercio.guardar(x.k, x.op);
-              if (x.op !== "nose") fetch(ROOT + "api/ia/voto", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ comercio: x.k, sector: x.op }) }).catch(() => {});
+              // «No lo sé» también se manda: no pasa a nadie, pero esa tienda se investiga antes (functions/_ia/aprende.js)
+              fetch(ROOT + "api/ia/voto", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ comercio: x.k, sector: x.op }) }).catch(() => {});
             });
           }
           anadirTuyos(r, yaSe.concat(deRecibo.filter((x) => x.op !== "nose")));
