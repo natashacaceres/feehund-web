@@ -793,6 +793,9 @@
   const leerTuyos = () => { try { return JSON.parse(localStorage.getItem(TUYOS) || "{}") || {}; } catch (e) { return {}; } };
   function claveDe(concepto) {
     let t = String(concepto || "").toUpperCase();
+    // Dos columnas («HOGAR - MANTENIMIENTO DEL HOGAR · PAGO EN LEROY MERLIN»): manda el comercio, no la categoría del banco
+    const trozo = t.split(" · ").map((x) => x.trim().match(/^(?:PAGO|COMPRA|COMPRAS)(?: CON TARJETA)? EN\s+(.+)/)).find((x) => x && /[A-Z]{3}/.test(x[1]));
+    if (trozo) t = trozo[1];
     t = t.replace(/N[ºO°]\s*RECIBO[\s\S]*$/, "").replace(/,?\s*CON LA TARJETA[\s\S]*$/, "").replace(/CONCEPTO:[\s\S]*$/, "").replace(/REF\.[\s\S]*$/, "");
     for (let i = 0; i < 3; i++) t = t.replace(/^(RECIBO|ADEUDO|CARGO|PAGO CON TARJETA|PAGO|COMPRA CON TARJETA|COMPRA EN|COMPRA|CON TARJETA|TARJETA|TRANSFERENCIA A FAVOR DE|TRANSFERENCIA|TRANSF\.?)\s+/, "");
     return t.replace(/[^A-ZÁÉÍÓÚÑÜÇ.\s]/g, " ").split(/\s+/).filter((w) => w.length > 1).slice(0, 3).join(" ").trim();
@@ -832,15 +835,21 @@
       const regular = gap >= 25 && gap <= 70 || gap >= 80 && gap <= 100 || gap >= 330 && gap <= 400;
       if (!regular || (l.length === 2 && max > min * 1.03) || gaps[0] < 20) continue;
       const media = total / l.length;
-      out.push({ k, nombre: bonito(k), l, media, alAnio, anual: Math.max(media * alAnio, total * 365 / dias), primero: fechas[0], ultimo: fechas[fechas.length - 1] });
+      // Si el propio concepto ya dice qué es (ropa, restaurante, súper…), no es un recibo y no se pregunta aquí;
+      // si dice que es de casa o una suscripción, se coloca solo
+      const sc = window.FeehundComercio ? window.FeehundComercio.clasificar(l[0].concepto).s : null;
+      if (sc && sc !== "casa" && sc !== "suscr" && !AMIGO.test(l[0].concepto || "")) continue;
+      out.push({ k, nombre: bonito(k), l, media, alAnio, anual: Math.max(media * alAnio, total * 365 / dias), primero: fechas[0], ultimo: fechas[fechas.length - 1], auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
     }
     // Recibos que el motor sí ve repetirse pero sin saber qué son (el alquiler de una agencia): también se preguntan
     (r.cobros || []).forEach((c) => {
       if (c.comercio_id || String(c.id || "").startsWith("tuyo-") || (c.etiquetas || []).indexOf("fijo") >= 0 || !(c.estado === "seguro" || c.estado === "posible")) return;
       if (c.tipo === "comision" || !c.movimientos || !c.movimientos.length || FUERA.test(c.movimientos[0].concepto || "")) return;
       const k = claveDe(c.movimientos[0].concepto); if (k.length < 3 || out.some((y) => y.k === k)) return;
+      const sc = window.FeehundComercio ? window.FeehundComercio.clasificar(c.movimientos[0].concepto).s : null;
+      if (sc && sc !== "casa" && sc !== "suscr" && !AMIGO.test(c.movimientos[0].concepto || "")) return; // ya dice qué es: no es un recibo
       const alAnio = { mensual: 12, bimestral: 6, trimestral: 4, semestral: 2, anual: 1 }[c.periodicidad] || 12;
-      out.push({ k, nombre: c.nombre || bonito(k), l: c.movimientos, media: c.importe || 0, alAnio, anual: c.coste_anual || 0, cobro: c });
+      out.push({ k, nombre: c.nombre || bonito(k), l: c.movimientos, media: c.importe || 0, alAnio, anual: c.coste_anual || 0, cobro: c, auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
     });
     return out.filter((x) => x.anual >= 150).sort((a, b) => b.anual - a.anual).slice(0, 3);
   }
@@ -955,7 +964,10 @@
     // Primero lo que se repite (puede ser el alquiler); después los comercios de más dinero.
     const raros = comerciosRaros(r), tope = raros.importante ? 5 : 3;
     const recibos = lista.filter((x) => !x.auto && !mios[x.k]).slice(0, tope);
-    const faltan = recibos.concat(raros.lista.slice(0, tope - recibos.length));
+    // Lo que ya se pregunta como pago que se repite no se vuelve a preguntar como compra suelta
+    const yaPreguntados = new Set(); lista.forEach((x) => x.l.forEach((m) => yaPreguntados.add(m.id)));
+    const sueltos = raros.lista.filter((x) => !x.l.some((m) => yaPreguntados.has(m.id)));
+    const faltan = recibos.concat(sueltos.slice(0, tope - recibos.length));
     if (!faltan.length) { anadirTuyos(r, yaSe); return; }
     return new Promise((fin) => {
       const ov = el("div", "dq"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");

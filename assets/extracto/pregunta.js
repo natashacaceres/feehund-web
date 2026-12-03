@@ -108,12 +108,18 @@
     ["salud", /\bSALUD\b|\bSALUT\b|SANIDAD|SANITAT|\bMEDICO|\bMEDICA\b|HOSPITAL|DENTISTA|FISIOTERAP|PARAFARMACIA|FARMACIA|FARMACIA|PHARMACY|\bHEALTH\b|OPTICA|OPTICA/],
     ["ocio", /\bOCIO\b|\bOCI\b|ESPECTACULOS|ESPECTACLES|ENTRETENIMIENTO|VIAJES|VIATGES|AGENCIA DE VIAJE|\bHOTEL|ALOJAMIENTO|ALLOTJAMENT|DEPORTE|ESPORTS\b|LEISURE|TRAVEL|\bCINES?\b|LIBRERIA|LLIBRERIA/],
     ["casa", /SUMINISTROS|SUBMINISTRAMENTS|ELECTRICIDAD|ELECTRICITAT|TELEFONIA|TELECOMUNICACION|COMUNIDAD DE PROPIETARIOS/],
-    ["otro", /ELECTRONICA|INFORMATICA|BRICOLAJE|BRICOLATGE|FERRETERIA|DECORACION|DECORACIO|MUEBLES|MOBLES|GRANDES ALMACENES|MASCOTAS|ANIMALES|JUGUETES|JOGUINES|PAPELERIA|PAPERERIA|FLORISTERIA|ESTANCO|ESTANC\b/],
+    ["otro", /MANTENIMIENTO DEL HOGAR|MANTENIMENT DE LA LLAR|HOME IMPROVEMENT|(?<!SEGURO )(?<!SEGURO DE )(?<!ASSEGURANCA )\bHOGAR\b|\bLLAR\b|ELECTRONICA|INFORMATICA|BRICOLAJE|BRICOLATGE|FERRETERIA|DECORACION|DECORACIO|MUEBLES|MOBLES|GRANDES ALMACENES|MASCOTAS|ANIMALES|JUGUETES|JOGUINES|PAPELERIA|PAPERERIA|FLORISTERIA|ESTANCO|ESTANC\b/],
   ];
   function comercio(c) {
     // sin el número de tarjeta tapado (5402XXXXXXXX1234): ni se enseña ni sale del móvil
     const u = String(c || "").toUpperCase().replace(/\b\d{4,6}[X*•·]{4,10}\d{2,4}\b\s*/g, "").replace(/(COMPRA EN |^)\d{3,6}\s+(?=[A-Z])/, "$1"); // y el número de tienda («11667 BARCELONA ARENAS»)
     let m = u.match(/COMPRA EN (.*?), CON LA/); if (m) return m[1].replace(/^SQ \*|^SUMUP \*\*/, "").trim();
+    // Bancos que dan dos columnas («HOGAR - MANTENIMIENTO DEL HOGAR · PAGO EN LEROY MERLIN»): el comercio es lo que va
+    // después de «PAGO EN» o «COMPRA EN», no la categoría del banco
+    for (const trozo of u.split(" · ")) {
+      m = trozo.trim().match(/^(?:PAGO|COMPRA|COMPRAS)(?: CON TARJETA)? EN\s+(.+)/);
+      if (m && /[A-Z]{3}/.test(m[1])) return m[1].replace(/^SQ \*|^SUMUP \*\*/, "").trim().slice(0, 40);
+    }
     m = u.match(/^RECIBO (.*?) Nº/); if (m) return m[1].replace(/^GC RE /, "").replace(/,? S\.?L\.?U?\.?|,? S\.A\.?/g, "").trim();
     m = u.match(/A FAVOR DE (.*)/); if (m) return m[1].trim();
     if (/\bBIZUM\b/.test(u)) return "BIZUM";
