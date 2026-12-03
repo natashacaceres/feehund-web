@@ -814,10 +814,28 @@
   const TUYOS = "fh-tuyos"; // { clave: opción } en este móvil
   const CAT_DE = { vivienda: "vivienda", casa: "gastos_fijos", susc: "suscripciones", seg: "seguros", otros: "otros" };
   const leerTuyos = () => { try { return JSON.parse(localStorage.getItem(TUYOS) || "{}") || {}; } catch (e) { return {}; } };
+  // Bancos que dan varias columnas unidas con « · » («Otros gastos - Otros gastos (otros) · Recibo Gimnasio Sol»,
+  // «Hogar - Mantenimiento del hogar · Pago en Leroy Merlin»): el trozo del comercio, nunca la categoría del banco
+  function trozoDelComercio(concepto) {
+    const t = String(concepto || "").split(" · ").map((x) => x.trim()).filter(Boolean);
+    if (t.length < 2) return String(concepto || "").trim();
+    const OP = /^(?:pago|compra|compras|recibo|adeudo|cargo|domiciliaci[oó]n|transferencia|transf\.?|bizum)\b/i;
+    const CAT = /\s-\s|\((?:otros|varios|otras)\)|^(?:otros gastos|otros ingresos|compras?|hogar|ocio|alimentaci|restauraci|transporte|salud|ropa|suministros|seguros|servicios|educaci|viajes|veh[ií]culo|impuestos|comisiones|ingresos|n[oó]mina)\b/i;
+    return t.find((x) => OP.test(x)) || t.filter((x) => !CAT.test(x)).pop() || t[t.length - 1];
+  }
+  // El comercio tal y como lo escribe el banco (sin cambiar mayúsculas ni cortar a media palabra): lo que sale en «¿Qué es esto?».
+  // Fuera solo lo que no es el nombre: «Pago en», «Recibo», el número de tarjeta tapado y las referencias.
+  function nombreTal(concepto) {
+    let t = trozoDelComercio(concepto).replace(/\b\d{4,6}[X*•·]{4,10}\d{2,4}\b\s*/g, "");
+    t = t.replace(/^(?:(?:pago|compra|compras)(?: con tarjeta)?(?: en)?|recibo|adeudo|cargo|domiciliaci[oó]n)\s+(?:de\s+)?/i, "");
+    t = t.replace(/,?\s*con la tarjeta[\s\S]*$/i, "").replace(/\s*(?:n[ºo°]\.?\s*(?:de\s+)?recibo|ref\.?|referencia|mandato)\b[\s\S]*$/i, "").trim();
+    if (t.length > 60) t = t.slice(0, 60).replace(/\s+\S*$/, "") + "…";
+    return t || String(concepto || "").trim();
+  }
   function claveDe(concepto) {
-    let t = String(concepto || "").toUpperCase();
+    let t = trozoDelComercio(concepto).toUpperCase();
     // Dos columnas («HOGAR - MANTENIMIENTO DEL HOGAR · PAGO EN LEROY MERLIN»): manda el comercio, no la categoría del banco
-    const trozo = t.split(" · ").map((x) => x.trim().match(/^(?:PAGO|COMPRA|COMPRAS)(?: CON TARJETA)? EN\s+(.+)/)).find((x) => x && /[A-Z]{3}/.test(x[1]));
+    const trozo = [t].map((x) => x.trim().match(/^(?:PAGO|COMPRA|COMPRAS)(?: CON TARJETA)? EN\s+(.+)/)).find((x) => x && /[A-Z]{3}/.test(x[1]));
     if (trozo) t = trozo[1];
     t = t.replace(/N[ºO°]\s*RECIBO[\s\S]*$/, "").replace(/,?\s*CON LA TARJETA[\s\S]*$/, "").replace(/CONCEPTO:[\s\S]*$/, "").replace(/REF\.[\s\S]*$/, "");
     for (let i = 0; i < 3; i++) t = t.replace(/^(RECIBO|ADEUDO|CARGO|PAGO CON TARJETA|PAGO|COMPRA CON TARJETA|COMPRA EN|COMPRA|CON TARJETA|TARJETA|TRANSFERENCIA A FAVOR DE|TRANSFERENCIA|TRANSF\.?)\s+/, "");
@@ -862,7 +880,7 @@
       // si dice que es de casa o una suscripción, se coloca solo
       const sc = window.FeehundComercio ? window.FeehundComercio.clasificar(l[0].concepto).s : null;
       if (sc && sc !== "casa" && sc !== "suscr" && !AMIGO.test(l[0].concepto || "")) continue;
-      out.push({ k, nombre: bonito(k), l, media, alAnio, anual: Math.max(media * alAnio, total * 365 / dias), primero: fechas[0], ultimo: fechas[fechas.length - 1], auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
+      out.push({ k, nombre: nombreTal(l[0].concepto), l, media, alAnio, anual: Math.max(media * alAnio, total * 365 / dias), primero: fechas[0], ultimo: fechas[fechas.length - 1], auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
     }
     // Recibos que el motor sí ve repetirse pero sin saber qué son (el alquiler de una agencia): también se preguntan
     (r.cobros || []).forEach((c) => {
@@ -872,7 +890,7 @@
       const sc = window.FeehundComercio ? window.FeehundComercio.clasificar(c.movimientos[0].concepto).s : null;
       if (sc && sc !== "casa" && sc !== "suscr" && !AMIGO.test(c.movimientos[0].concepto || "")) return; // ya dice qué es: no es un recibo
       const alAnio = { mensual: 12, bimestral: 6, trimestral: 4, semestral: 2, anual: 1 }[c.periodicidad] || 12;
-      out.push({ k, nombre: c.nombre || bonito(k), l: c.movimientos, media: c.importe || 0, alAnio, anual: c.coste_anual || 0, cobro: c, auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
+      out.push({ k, nombre: nombreTal(c.movimientos[0].concepto) || c.nombre || bonito(k), l: c.movimientos, media: c.importe || 0, alAnio, anual: c.coste_anual || 0, cobro: c, auto: sc === "casa" ? "casa" : sc === "suscr" ? "susc" : undefined });
     });
     return out.filter((x) => x.anual >= 150).sort((a, b) => b.anual - a.anual).slice(0, 3);
   }
@@ -930,7 +948,7 @@
       if (enCobro.has(m.id)) return;
       const c = C.clasificar(m.concepto);
       if (c.s || c.contestado || !c.k || !/[A-Z]{3}/.test(c.k)) return;
-      const x = por[c.k] || (por[c.k] = { k: c.k, nombre: bonito(c.k), l: [], total: 0, comercio: true });
+      const x = por[c.k] || (por[c.k] = { k: c.k, nombre: nombreTal(m.concepto), l: [], total: 0, comercio: true });
       x.l.push(m); x.total -= m.importe;
     });
     const lista = Object.values(por).sort((a, b) => b.total - a.total), raro = lista.reduce((t, x) => t + x.total, 0);

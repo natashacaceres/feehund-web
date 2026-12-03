@@ -110,9 +110,18 @@
     ["casa", /SUMINISTROS|SUBMINISTRAMENTS|ELECTRICIDAD|ELECTRICITAT|TELEFONIA|TELECOMUNICACION|COMUNIDAD DE PROPIETARIOS/],
     ["otro", /MANTENIMIENTO DEL HOGAR|MANTENIMENT DE LA LLAR|HOME IMPROVEMENT|(?<!SEGURO )(?<!SEGURO DE )(?<!ASSEGURANCA )\bHOGAR\b|\bLLAR\b|ELECTRONICA|INFORMATICA|BRICOLAJE|BRICOLATGE|FERRETERIA|DECORACION|DECORACIO|MUEBLES|MOBLES|GRANDES ALMACENES|MASCOTAS|ANIMALES|JUGUETES|JOGUINES|PAPELERIA|PAPERERIA|FLORISTERIA|ESTANCO|ESTANC\b/],
   ];
+  // Bancos que dan varias columnas unidas con « · » («Otros gastos - Otros gastos (otros) · Recibo Gimnasio Sol»,
+  // «Hogar - Mantenimiento del hogar · Pago en Leroy Merlin»): el trozo del comercio, nunca la categoría del banco
+  function trozoDelComercio(concepto) {
+    const t = String(concepto || "").split(" · ").map((x) => x.trim()).filter(Boolean);
+    if (t.length < 2) return String(concepto || "").trim();
+    const OP = /^(?:pago|compra|compras|recibo|adeudo|cargo|domiciliaci[oó]n|transferencia|transf\.?|bizum)\b/i;
+    const CAT = /\s-\s|\((?:otros|varios|otras)\)|^(?:otros gastos|otros ingresos|compras?|hogar|ocio|alimentaci|restauraci|transporte|salud|ropa|suministros|seguros|servicios|educaci|viajes|veh[ií]culo|impuestos|comisiones|ingresos|n[oó]mina)\b/i;
+    return t.find((x) => OP.test(x)) || t.filter((x) => !CAT.test(x)).pop() || t[t.length - 1];
+  }
   function comercio(c) {
     // sin el número de tarjeta tapado (5402XXXXXXXX1234): ni se enseña ni sale del móvil
-    const u = String(c || "").toUpperCase().replace(/\b\d{4,6}[X*•·]{4,10}\d{2,4}\b\s*/g, "").replace(/(COMPRA EN |^)\d{3,6}\s+(?=[A-Z])/, "$1"); // y el número de tienda («11667 BARCELONA ARENAS»)
+    const u = trozoDelComercio(c).toUpperCase().replace(/\b\d{4,6}[X*•·]{4,10}\d{2,4}\b\s*/g, "").replace(/(COMPRA EN |^)\d{3,6}\s+(?=[A-Z])/, "$1"); // y el número de tienda («11667 BARCELONA ARENAS»)
     let m = u.match(/COMPRA EN (.*?), CON LA/); if (m) return m[1].replace(/^SQ \*|^SUMUP \*\*/, "").trim();
     // Bancos que dan dos columnas («HOGAR - MANTENIMIENTO DEL HOGAR · PAGO EN LEROY MERLIN»): el comercio es lo que va
     // después de «PAGO EN» o «COMPRA EN», no la categoría del banco
