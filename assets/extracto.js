@@ -29,7 +29,7 @@
       aReclamar: ["Comisión que puedes reclamar", (x) => x, "Pide que te la devuelvan"],
       aTarjeta: ["Pagos con tarjeta de crédito", (i, n) => "Pagas " + i + " € con tu tarjeta de crédito (" + n + " pagos). Lo que compras con ella no sale en este extracto.", "Elige también el extracto de la tarjeta"],
       nDevol: (x, i) => x + " te devolvió " + i + " €", nBaja: (x, a, b) => x + " bajó de " + a + " a " + b + " €", nFin: (x, f) => "Ya no te cobran " + x + " (último cargo el " + f + ")", nFinT: (x, f) => x + " ya no sale en esta cuenta desde el " + f + ". Puede que ahora lo pagues con la tarjeta de crédito", nDevC: (x, i) => "Te devolvieron la " + x.toLowerCase() + " (" + i + " €)", otroC: " (otro contrato)",
-      eEstable: "Estable", eVaria: "Varía mucho", buscando: "Buscando lo que no conozco…", frasesCarga: ["Repasando tu extracto, recibo a recibo.", "Buscando cuotas zombis.", "Contando tus pedidos a domicilio.", "Ni coach ni cripto. Solo tus números.", "Desenterrando huesos que pagas.", "¿Quién te subió el precio? Ya lo veo.", "Esto es gratis. Las cuotas, no.", "Casi está. Un buen perro olfatea."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Estable", eVaria: "Varía mucho", buscando: "Buscando lo que no conozco…", frasesCarga: ["Espera, que estoy viendo las locuras en que gastas.", "Espera, que voy a ver si te están tomando el pelo.", "Contando cuántas veces has pedido comida a casa. Madre mía.", "Buscando cuotas zombis. Siempre hay alguna escondida.", "Ni coach ni cripto bro. Solo tus números, sin humo.", "Desenterrando lo que pagas cada mes sin acordarte.", "Mirando quién te ha subido el precio sin avisarte.", "Ya casi. Agárrate, que vienen curvas."], fraseLenta: "Dame 5 segundos más y vemos si te siguen tomando el pelo.", totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "cada semana", cuatrisemanal: "cada 4 semanas", mensual: "cada mes", bimestral: "cada 2 meses", trimestral: "cada 3 meses", semestral: "cada 6 meses", anual: "cada año" },
       head: (n, m) => n
         ? "Es lo que pagas al año en " + n + (n === 1 ? " cobro que se repite." : " cobros que se repiten.") + (m ? (m === 1 ? " Hay 1 más que no sumamos porque lo hemos visto pocas veces." : " Hay " + m + " más que no sumamos porque los hemos visto pocas veces.") : "")
@@ -57,7 +57,7 @@
       aReclamar: ["Comissió que pots reclamar", (x) => x, "Demana que te la retornin"],
       aTarjeta: ["Pagaments amb targeta de crèdit", (i, n) => "Pagues " + i + " € amb la teva targeta de crèdit (" + n + " pagaments). El que compres amb ella no surt en aquest extracte.", "Tria també l'extracte de la targeta"],
       nDevol: (x, i) => x + " t'ha retornat " + i + " €", nBaja: (x, a, b) => x + " ha baixat de " + a + " a " + b + " €", nFin: (x, f) => "Ja no et cobren " + x + " (últim càrrec el " + f + ")", nFinT: (x, f) => x + " ja no surt en aquest compte des del " + f + ". Potser ara el pagues amb la targeta de crèdit", nDevC: (x, i) => "T'han retornat la " + x.toLowerCase() + " (" + i + " €)", otroC: " (un altre contracte)",
-      eEstable: "Estable", eVaria: "Varia molt", buscando: "Buscant el que no conec…", frasesCarga: ["Repassant l'extracte, rebut a rebut.", "Buscant quotes zombi.", "Comptant les comandes a domicili.", "Ni coach ni cripto. Només números.", "Desenterrant ossos que pagues.", "Qui t'ha apujat el preu? Ja ho veig.", "Això és gratis. Les quotes, no.", "Gairebé. Un bon gos ensuma."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Estable", eVaria: "Varia molt", buscando: "Buscant el que no conec…", frasesCarga: ["Espera, que estic veient les bogeries en què gastes.", "Espera, que miro si et prenen el pèl.", "Comptant quantes vegades has demanat menjar a casa. Mare meva.", "Buscant quotes zombi. Sempre n'hi ha alguna d'amagada.", "Ni coach ni cripto bro. Només els teus números, sense fum.", "Desenterrant el que pagues cada mes sense recordar-te'n.", "Mirant qui t'ha apujat el preu sense avisar.", "Gairebé. Agafa't, que venen corbes."], fraseLenta: "Dona'm 5 segons més i veiem si et continuen prenent el pèl.", totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "cada setmana", cuatrisemanal: "cada 4 setmanes", mensual: "cada mes", bimestral: "cada 2 mesos", trimestral: "cada 3 mesos", semestral: "cada 6 mesos", anual: "cada any" },
       head: (n, m) => n
         ? "És el que pagues cada any en " + n + (n === 1 ? " cobrament que es repeteix." : " cobraments que es repeteixen.") + (m ? (m === 1 ? " N'hi ha 1 més que no sumem perquè l'hem vist poques vegades." : " N'hi ha " + m + " més que no sumem perquè els hem vist poques vegades.") : "")
@@ -85,7 +85,7 @@
       aReclamar: ["A fee you can claim back", (x) => x, "Ask for it back"],
       aTarjeta: ["Credit card payments", (i, n) => "You pay " + i + " € with your credit card (" + n + " payments). What you buy with it is not in this statement.", "Choose the card statement too"],
       nDevol: (x, i) => x + " refunded you " + i + " €", nBaja: (x, a, b) => x + " went down from " + a + " to " + b + " €", nFin: (x, f) => "You are no longer charged for " + x + " (last charge on " + f + ")", nFinT: (x, f) => x + " has not appeared in this account since " + f + ". You may now pay it with your credit card", nDevC: (x, i) => "Your " + x.toLowerCase() + " was refunded (" + i + " €)", otroC: " (another contract)",
-      eEstable: "Stable", eVaria: "Varies a lot", buscando: "Looking up what I don't know…", frasesCarga: ["Reading your statement, line by line.", "Hunting zombie subscriptions.", "Counting your takeaway orders.", "No coach, no crypto. Just numbers.", "Digging up bones you pay for.", "Who raised your price? I see it.", "This is free. Subscriptions aren't.", "Nearly there. Good dogs sniff."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Stable", eVaria: "Varies a lot", buscando: "Looking up what I don't know…", frasesCarga: ["Hang on, I'm looking at the wild things you spend on.", "Hang on, checking if someone's taking you for a ride.", "Counting how often you ordered takeaway. Oh dear.", "Hunting zombie subscriptions. There's always one hiding.", "No coach, no crypto bro. Just your numbers, no hype.", "Digging up what you pay every month without noticing.", "Checking who raised your price without telling you.", "Nearly there. Brace yourself."], fraseLenta: "Give me 5 more seconds and we'll see if they're still overcharging you.", totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "every week", cuatrisemanal: "every 4 weeks", mensual: "every month", bimestral: "every 2 months", trimestral: "every 3 months", semestral: "every 6 months", anual: "every year" },
       head: (n, m) => n
         ? "This is what you pay each year in " + n + (n === 1 ? " repeating charge." : " repeating charges.") + (m ? (m === 1 ? " 1 more is not added in because we have only seen it a few times." : " " + m + " more are not added in because we have only seen them a few times.") : "")
@@ -154,7 +154,16 @@
       if (pct) pct.textContent = Math.round(v) + " %";
       if (v >= 90 && FR.length && nFrase !== FR.length - 1) ponerFrase(FR.length - 1);
     };
-    const girar = () => { clearInterval(relojFrase); relojFrase = setInterval(() => { if (v < 90 && FR.length > 1) ponerFrase((nFrase + 1) % (FR.length - 1)); }, 2800); };
+    // Si tarda (más de 12 s, casi siempre buscando en internet), una vez: «Dame 5 segundos más…»
+    let t0 = 0, lentaDicha = false;
+    const girar = () => {
+      clearInterval(relojFrase); t0 = Date.now(); lentaDicha = false;
+      relojFrase = setInterval(() => {
+        if (v >= 90 || FR.length < 2) return;
+        if (!lentaDicha && TX.fraseLenta && Date.now() - t0 > 12000) { lentaDicha = true; frase.classList.remove("ext-frase--in"); void frase.offsetWidth; frase.textContent = TX.fraseLenta; frase.classList.add("ext-frase--in"); return; }
+        ponerFrase((nFrase + 1) % (FR.length - 1));
+      }, 3200);
+    };
     const subir = (t, ritmo) => { if (t > techo) techo = Math.min(97, t); if (ritmo) paso = ritmo; };
     return {
       empezar() { if (!caja) return; clearInterval(reloj); v = 0; techo = 30; paso = 0.03; ponerFrase(0); girar(); pintar(); reloj = setInterval(() => { v = Math.min(techo, v + Math.max(0.04, (techo - v) * paso)); pintar(); }, 120); },
