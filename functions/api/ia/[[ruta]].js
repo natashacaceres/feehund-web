@@ -18,6 +18,7 @@
 import { PLANES, PRODUCTO_PREGUNTA, AMIGO, GUARDA_PASE, activarPregunta, codigoValido, refValido } from '../../_ia/pase.js';
 import { crearPagoPregunta, leerPago } from '../../_baja/servicios.js';
 import { queEs, diccionario, normal, votar, apuntarDesconocidos, clasificarDesconocidos } from '../../_ia/aprende.js';
+import * as Tiendas from '../../_ia/tiendas.js';
 import { limpiarNegocio, HERRAMIENTAS_NEGOCIO, ejecutarNegocio, instruccionesNegocio, ESTILO_FEEHUND } from '../../_ia/negocio.js';
 
 const MODELO = 'claude-opus-5-5';
@@ -381,6 +382,12 @@ export async function onRequestPost({ request, env, params }) {
 }
 
 export async function onRequestGet({ env, params }) {
+  // Las empresas que Feehund ha encontrado solo (con su fuente), para pasarlas cada semana al diccionario oficial
+  // (data/comercios.json). Solo nombres de negocios ya confirmados: nada de personas ni de lo que no se encontró.
+  if ((params.ruta || []).join('/') === 'aprendidas') {
+    if (!Tiendas.hayBase(env)) return json({ base: false, tiendas: [] });
+    return new Response(JSON.stringify({ base: true, tiendas: await Tiendas.aprendidas(env) }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   if ((params.ruta || []).join('/') !== 'aprende' || !env.FEEHUND_KV) return json({ error: 'ruta' }, 404);
   return new Response(JSON.stringify(await diccionario(env)), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }

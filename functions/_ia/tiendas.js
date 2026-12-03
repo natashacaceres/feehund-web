@@ -137,3 +137,10 @@ export async function limpiar(env) {
   await db.prepare("DELETE FROM tiendas WHERE estado IN ('nueva', 'dudosa', 'sin_encontrar') AND ultimo < date('now', '-120 days')").run();
   await db.prepare("DELETE FROM cuotas WHERE substr(clave, -10) GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND substr(clave, -10) < date('now', '-3 days')").run(); // las cuotas acaban en la fecha
 }
+
+/** Las encontradas con su fuente (las más vistas primero): lo que se pasa cada semana al diccionario oficial. */
+export async function aprendidas(env) {
+  const db = await base(env);
+  const r = await db.prepare("SELECT nombre, sector, que, fuente, vistos, buscada FROM tiendas WHERE estado = 'encontrada' ORDER BY vistos DESC LIMIT 2000").all();
+  return r.results || [];
+}
