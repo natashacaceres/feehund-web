@@ -112,7 +112,7 @@ export async function encontradas(env) {
   return out;
 }
 
-/** Lo que toca revisar a fondo: primero lo que la gente no sabe («No lo sé») y lo que más se ve. Cada una, como mucho cada 6 días y 4 veces. */
+/** Lo que toca revisar a fondo (los lunes): primero lo que la gente no sabe («No lo sé») y lo que más se ve. Cada una, como mucho 4 veces. */
 export async function pendientes(env, cuantas) {
   const db = await base(env);
   const r = await db.prepare(`SELECT nombre, votos, nose, vistos, intentos FROM tiendas
@@ -121,7 +121,7 @@ export async function pendientes(env, cuantas) {
   return r.results || [];
 }
 
-/** Para el informe semanal y para quien revisa el diccionario oficial. */
+/** Cómo va el aprendizaje (para revisar el diccionario oficial cuando se pida). */
 export async function resumen(env, desde) {
   const db = await base(env);
   const cuenta = await db.prepare('SELECT estado, COUNT(*) AS n FROM tiendas GROUP BY estado').all();

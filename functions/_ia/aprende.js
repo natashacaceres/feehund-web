@@ -292,35 +292,21 @@ async function queEsD1(env, lista) {
   return salida;
 }
 
-// ---------- La revisión diaria (la llama la tarea de cada hora; hace su trabajo una vez al día) ----------
-// Busca a fondo lo que no se encontró, primero lo que la gente dijo «No lo sé» y lo que más se ve. Los lunes manda
-// un resumen a AVISOS_CORREO: lo aprendido en la semana y lo que sigue sin encontrarse (para el diccionario oficial).
-const REVISAR_DIA = 25;
-export async function investigar(env, enviarCorreo) {
+// ---------- La revisión semanal (la llama la tarea de cada hora; hace su trabajo los lunes, una vez) ----------
+// Busca a fondo lo que no se encontró, primero lo que la gente dijo «No lo sé» y lo que más se ve. Lo que se encuentra
+// queda para siempre en el diccionario de todos. Sin correos: el resultado está en la base (Tiendas.resumen).
+const REVISAR_SEMANA = 25;
+export async function investigar(env) {
   if (!Tiendas.hayBase(env)) return { base: false };
-  const hoy = new Date().toISOString().slice(0, 10), hecho = { revisadas: 0, encontradas: 0, informe: false };
-  if ((await Tiendas.cuota(env, 'revision:' + hoy, 1, 1)) === 1 && env.ANTHROPIC_API_KEY) {
-    await Tiendas.limpiar(env).catch(() => {});
-    for (const p of await Tiendas.pendientes(env, REVISAR_DIA)) {
-      let pista = '';
-      try { const v = JSON.parse(p.votos || '{}'); const t = Object.entries(v).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' (' + n + ')').join(', '); if (t) pista = 'Algunas personas creen que es: ' + t + '. Puede que se equivoquen: compruébalo.'; } catch (e) {}
-      let r; try { r = await buscarEnLaWeb(env, p.nombre, pista || ' '); } catch (e) { continue; }
-      const estado = await Tiendas.guardar(env, p.nombre, r);
-      hecho.revisadas++; if (estado === 'encontrada') hecho.encontradas++;
-    }
-  }
-  const lunes = new Date().getUTCDay() === 1;
-  if (lunes && env.AVISOS_CORREO && enviarCorreo && (await Tiendas.cuota(env, 'informe:' + hoy, 1, 1)) === 1) {
-    const desde = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), r = await Tiendas.resumen(env, desde);
-    const NOMBRE = { casa: 'Casa', super: 'Súper', fuera: 'Comer fuera', domicilio: 'Comida a domicilio', transporte: 'Transporte', ropa: 'Ropa', salud: 'Salud', ocio: 'Ocio', suscr: 'Suscripción', online: 'Tienda online', impuestos: 'Impuestos', otro: 'Tienda' };
-    const ESTADO = { encontrada: 'encontradas', dudosa: 'dudosas', sin_encontrar: 'sin encontrar', nueva: 'sin buscar aún', persona: 'nombres de personas (no guardados)' };
-    const linea = (f) => '- ' + f.nombre + (f.sector ? ' → ' + (NOMBRE[f.sector] || f.sector) : '') + (f.que ? ' (' + f.que + ')' : '') + (f.fuente ? ' · ' + f.fuente : '');
-    const falta = (f) => '- ' + f.nombre + ' · visto ' + f.vistos + ' veces' + (f.nose ? ' · «No lo sé» ' + f.nose : '') + (f.votos ? ' · la gente dice ' + f.votos : '');
-    const texto = ['Esta semana Feehund ha aprendido ' + r.nuevas.length + ' tiendas con fuente fiable.', '',
-      'En total: ' + Object.entries(r.estados).map(([k, n]) => n + ' ' + (ESTADO[k] || k)).join(' · '), '',
-      'Aprendidas esta semana:', ...r.nuevas.slice(0, 40).map(linea), '',
-      'Siguen sin encontrarse (las más vistas):', ...r.faltan.slice(0, 40).map(falta)].join('\n');
-    try { await enviarCorreo(env, { para: env.AVISOS_CORREO, asunto: 'Feehund · tiendas aprendidas esta semana', texto, idem: 'aprende-' + hoy }); hecho.informe = true; } catch (e) { hecho.informe = 'error ' + (e.codigo || e.message); }
+  const hoy = new Date().toISOString().slice(0, 10), hecho = { revisadas: 0, encontradas: 0 };
+  if (new Date().getUTCDay() !== 1 || !env.ANTHROPIC_API_KEY || (await Tiendas.cuota(env, 'revision:' + hoy, 1, 1)) !== 1) return hecho;
+  await Tiendas.limpiar(env).catch(() => {});
+  for (const p of await Tiendas.pendientes(env, REVISAR_SEMANA)) {
+    let pista = '';
+    try { const v = JSON.parse(p.votos || '{}'); const t = Object.entries(v).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' (' + n + ')').join(', '); if (t) pista = 'Algunas personas creen que es: ' + t + '. Puede que se equivoquen: compruébalo.'; } catch (e) {}
+    let r; try { r = await buscarEnLaWeb(env, p.nombre, pista || ' '); } catch (e) { continue; }
+    const estado = await Tiendas.guardar(env, p.nombre, r);
+    hecho.revisadas++; if (estado === 'encontrada') hecho.encontradas++;
   }
   return hecho;
 }

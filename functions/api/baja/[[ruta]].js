@@ -21,7 +21,7 @@
 import { activarPregunta, SERVICIOS } from '../../_ia/pase.js';
 import { investigar } from '../../_ia/aprende.js';
 import { EMPRESAS, PRECIO, empresaDe, modo, base, Fallo, crearBaja, reenviarCodigo, firmar, pagar, compraPagada, estado, pdfCarta, pdfCertificado, recobro, cancelar, devolverRestantes, gestion, gestionArchivo, gestionHecho, gestionDevolver, tarea } from '../../_baja/flujo.js';
-import { eventoStripe, enviarCorreo } from '../../_baja/servicios.js';
+import { eventoStripe } from '../../_baja/servicios.js';
 import { igual } from '../../_baja/cripto.js';
 import { calcularEnvio, hoyEspana } from '../../../assets/te-damos-de-baja/carta.js';
 
@@ -63,8 +63,8 @@ export async function onRequest({ request, env, params }) {
       // Solo en pruebas (PRUEBAS=1): ?hoy=AAAA-MM-DD hace la tarea como si fuera ese día
       const hoy = env.PRUEBAS === '1' && /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('hoy') || '') ? url.searchParams.get('hoy') : undefined;
       const hecho = await tarea(env, base(env, request.url), hoy);
-      // La revisión diaria de las tiendas que Feehund aún no conoce (functions/_ia/aprende.js): una vez al día, sin D1 no hace nada
-      hecho.aprende = await investigar(env, enviarCorreo).catch((e) => ({ error: String(e.message || e).slice(0, 120) }));
+      // La revisión semanal de las tiendas que Feehund aún no conoce (functions/_ia/aprende.js): los lunes, sin D1 no hace nada
+      hecho.aprende = await investigar(env).catch((e) => ({ error: String(e.message || e).slice(0, 120) }));
       return json(hecho);
     }
 
