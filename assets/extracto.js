@@ -29,7 +29,7 @@
       aReclamar: ["Comisión que puedes reclamar", (x) => x, "Pide que te la devuelvan"],
       aTarjeta: ["Pagos con tarjeta de crédito", (i, n) => "Pagas " + i + " € con tu tarjeta de crédito (" + n + " pagos). Lo que compras con ella no sale en este extracto.", "Elige también el extracto de la tarjeta"],
       nDevol: (x, i) => x + " te devolvió " + i + " €", nBaja: (x, a, b) => x + " bajó de " + a + " a " + b + " €", nFin: (x, f) => "Ya no te cobran " + x + " (último cargo el " + f + ")", nFinT: (x, f) => x + " ya no sale en esta cuenta desde el " + f + ". Puede que ahora lo pagues con la tarjeta de crédito", nDevC: (x, i) => "Te devolvieron la " + x.toLowerCase() + " (" + i + " €)", otroC: " (otro contrato)",
-      eEstable: "Estable", eVaria: "Varía mucho", buscando: "Buscando lo que no conozco…", totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Estable", eVaria: "Varía mucho", buscando: "Buscando lo que no conozco…", frasesCarga: ["Repasando tu extracto, recibo a recibo.", "Buscando cuotas zombis.", "Contando tus pedidos a domicilio.", "Ni coach ni cripto. Solo tus números.", "Desenterrando huesos que pagas.", "¿Quién te subió el precio? Ya lo veo.", "Esto es gratis. Las cuotas, no.", "Casi está. Un buen perro olfatea."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "cada semana", cuatrisemanal: "cada 4 semanas", mensual: "cada mes", bimestral: "cada 2 meses", trimestral: "cada 3 meses", semestral: "cada 6 meses", anual: "cada año" },
       head: (n, m) => n
         ? "Es lo que pagas al año en " + n + (n === 1 ? " cobro que se repite." : " cobros que se repiten.") + (m ? (m === 1 ? " Hay 1 más que no sumamos porque lo hemos visto pocas veces." : " Hay " + m + " más que no sumamos porque los hemos visto pocas veces.") : "")
@@ -57,7 +57,7 @@
       aReclamar: ["Comissió que pots reclamar", (x) => x, "Demana que te la retornin"],
       aTarjeta: ["Pagaments amb targeta de crèdit", (i, n) => "Pagues " + i + " € amb la teva targeta de crèdit (" + n + " pagaments). El que compres amb ella no surt en aquest extracte.", "Tria també l'extracte de la targeta"],
       nDevol: (x, i) => x + " t'ha retornat " + i + " €", nBaja: (x, a, b) => x + " ha baixat de " + a + " a " + b + " €", nFin: (x, f) => "Ja no et cobren " + x + " (últim càrrec el " + f + ")", nFinT: (x, f) => x + " ja no surt en aquest compte des del " + f + ". Potser ara el pagues amb la targeta de crèdit", nDevC: (x, i) => "T'han retornat la " + x.toLowerCase() + " (" + i + " €)", otroC: " (un altre contracte)",
-      eEstable: "Estable", eVaria: "Varia molt", buscando: "Buscant el que no conec…", totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Estable", eVaria: "Varia molt", buscando: "Buscant el que no conec…", frasesCarga: ["Repassant l'extracte, rebut a rebut.", "Buscant quotes zombi.", "Comptant les comandes a domicili.", "Ni coach ni cripto. Només números.", "Desenterrant ossos que pagues.", "Qui t'ha apujat el preu? Ja ho veig.", "Això és gratis. Les quotes, no.", "Gairebé. Un bon gos ensuma."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "cada setmana", cuatrisemanal: "cada 4 setmanes", mensual: "cada mes", bimestral: "cada 2 mesos", trimestral: "cada 3 mesos", semestral: "cada 6 mesos", anual: "cada any" },
       head: (n, m) => n
         ? "És el que pagues cada any en " + n + (n === 1 ? " cobrament que es repeteix." : " cobraments que es repeteixen.") + (m ? (m === 1 ? " N'hi ha 1 més que no sumem perquè l'hem vist poques vegades." : " N'hi ha " + m + " més que no sumem perquè els hem vist poques vegades.") : "")
@@ -85,7 +85,7 @@
       aReclamar: ["A fee you can claim back", (x) => x, "Ask for it back"],
       aTarjeta: ["Credit card payments", (i, n) => "You pay " + i + " € with your credit card (" + n + " payments). What you buy with it is not in this statement.", "Choose the card statement too"],
       nDevol: (x, i) => x + " refunded you " + i + " €", nBaja: (x, a, b) => x + " went down from " + a + " to " + b + " €", nFin: (x, f) => "You are no longer charged for " + x + " (last charge on " + f + ")", nFinT: (x, f) => x + " has not appeared in this account since " + f + ". You may now pay it with your credit card", nDevC: (x, i) => "Your " + x.toLowerCase() + " was refunded (" + i + " €)", otroC: " (another contract)",
-      eEstable: "Stable", eVaria: "Varies a lot", buscando: "Looking up what I don't know…", totalSec: (x, suf) => "Total: " + x + " €" + suf,
+      eEstable: "Stable", eVaria: "Varies a lot", buscando: "Looking up what I don't know…", frasesCarga: ["Reading your statement, line by line.", "Hunting zombie subscriptions.", "Counting your takeaway orders.", "No coach, no crypto. Just numbers.", "Digging up bones you pay for.", "Who raised your price? I see it.", "This is free. Subscriptions aren't.", "Nearly there. Good dogs sniff."], totalSec: (x, suf) => "Total: " + x + " €" + suf,
       cada: { semanal: "every week", cuatrisemanal: "every 4 weeks", mensual: "every month", bimestral: "every 2 months", trimestral: "every 3 months", semestral: "every 6 months", anual: "every year" },
       head: (n, m) => n
         ? "This is what you pay each year in " + n + (n === 1 ? " repeating charge." : " repeating charges.") + (m ? (m === 1 ? " 1 more is not added in because we have only seen it a few times." : " " + m + " more are not added in because we have only seen them a few times.") : "")
@@ -139,11 +139,25 @@
   // aviso y aviso, poco a poco, para que nunca parezca parada. Llega al 100 % justo antes de enseñar el resultado.
   const barraCarga = (() => {
     const caja = $("xProg"), lleno = $("xProgL");
+    // Debajo de la barra: el porcentaje y una frase del perro que cambia cada pocos segundos (la última, al final)
+    let pct = null, frase = null, nFrase = 0, relojFrase = null;
+    if (caja) {
+      if (cargando) caja.before(cargando); // el perro, «Olfateando…», la barra, el porcentaje y la frase
+      pct = document.createElement("p"); pct.className = "ext-pct"; pct.setAttribute("aria-hidden", "true"); caja.after(pct);
+      frase = document.createElement("p"); frase.className = "ext-frase"; pct.after(frase);
+    }
+    const FR = (TX && TX.frasesCarga) || [];
+    const ponerFrase = (i) => { if (!frase || !FR.length) return; nFrase = i; frase.classList.remove("ext-frase--in"); void frase.offsetWidth; frase.textContent = FR[i]; frase.classList.add("ext-frase--in"); };
     let v = 0, techo = 0, paso = 0.03, reloj = null;
-    const pintar = () => { if (!caja) return; lleno.style.transform = "scaleX(" + (v / 100).toFixed(3) + ")"; caja.setAttribute("aria-valuenow", String(Math.round(v))); };
+    const pintar = () => {
+      if (!caja) return; lleno.style.transform = "scaleX(" + (v / 100).toFixed(3) + ")"; caja.setAttribute("aria-valuenow", String(Math.round(v)));
+      if (pct) pct.textContent = Math.round(v) + " %";
+      if (v >= 90 && FR.length && nFrase !== FR.length - 1) ponerFrase(FR.length - 1);
+    };
+    const girar = () => { clearInterval(relojFrase); relojFrase = setInterval(() => { if (v < 90 && FR.length > 1) ponerFrase((nFrase + 1) % (FR.length - 1)); }, 2800); };
     const subir = (t, ritmo) => { if (t > techo) techo = Math.min(97, t); if (ritmo) paso = ritmo; };
     return {
-      empezar() { if (!caja) return; clearInterval(reloj); v = 0; techo = 30; paso = 0.03; pintar(); reloj = setInterval(() => { v = Math.min(techo, v + Math.max(0.04, (techo - v) * paso)); pintar(); }, 120); },
+      empezar() { if (!caja) return; clearInterval(reloj); v = 0; techo = 30; paso = 0.03; ponerFrase(0); girar(); pintar(); reloj = setInterval(() => { v = Math.min(techo, v + Math.max(0.04, (techo - v) * paso)); pintar(); }, 120); },
       fase(p) {
         if (!p) return;
         if (typeof p.progreso === "number") subir(20 + 55 * Math.max(0, Math.min(1, p.progreso)));
@@ -151,7 +165,7 @@
         else subir({ leyendo: 40, foto: 35, preparando_fotos: 30, saldo: 82, cobros: 92 }[p.fase] || 0);
       },
       ia() { subir(97, 0.006); }, // la lectura con IA tarda más: sigue avanzando, despacio
-      async fin() { if (!caja) return; clearInterval(reloj); v = 100; pintar(); await new Promise((ok) => setTimeout(ok, 250)); },
+      async fin() { if (!caja) return; clearInterval(reloj); clearInterval(relojFrase); v = 100; pintar(); await new Promise((ok) => setTimeout(ok, 250)); },
       parar() { clearInterval(reloj); },
       seguir() { if (!caja) return; clearInterval(reloj); techo = 97; paso = 0.012; reloj = setInterval(() => { v = Math.min(techo, v + Math.max(0.04, (techo - v) * paso)); pintar(); }, 120); },
     };

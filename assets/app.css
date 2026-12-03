@@ -1268,6 +1268,11 @@ body:has(> main.home,> main.ext) :is(.ftr,.ftr-legal,.langdd summary,.langdd li 
 /* Carga «olfateando»: Feehund olfatea */
 .ext-prog{width:min(240px,70%);height:10px;margin:var(--s-4) auto 0;border-radius:999px;background:var(--brand-tint);overflow:hidden}
 .ext-prog span{display:block;height:100%;border-radius:999px;background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .2s linear}
+.ext-load .ext-pct{margin:var(--s-2) 0 0;font:800 28px/1 var(--f-head);color:var(--ink);font-variant-numeric:tabular-nums}
+.ext-load .ext-frase{min-height:2.8em;max-width:30ch;margin:var(--s-2) auto 0;font:600 17px/1.4 var(--f-text);color:var(--ink-2,var(--ink));opacity:.85}
+.ext-load .ext-frase--in{animation:frase-in .35s ease-out}
+@keyframes frase-in{from{opacity:0;transform:translateY(4px)}to{opacity:.85;transform:none}}
+@media (prefers-reduced-motion:reduce){.ext-load .ext-frase--in{animation:none}}
 .ext-sniff{display:block;width:120px;height:auto;margin:0 auto;transform-origin:50% 60%;animation:olfatea2 1.1s ease-in-out infinite}
 @media (min-width:768px){.ext-sniff{width:160px}}
 @keyframes olfatea2{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(2.5px) scale(1.03)}}
