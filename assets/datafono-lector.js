@@ -89,6 +89,41 @@
   const scr = { up: $("dUp"), load: $("dLoad"), rev: $("dRev") };
   if (!scr.up || !scr.rev || !$("dFile")) return;
   const cargando = $("dLoadT"), textoCarga = cargando ? cargando.textContent : "";
+  // Mientras lee: el perro, una barra con el porcentaje y frases cortas que cambian (como en Mi banco). El resumen no
+  // avisa de su avance, así que la barra sube sola hasta el 97 % y llega al 100 % cuando se esconde la carga.
+  (() => {
+    const caja = scr.load; if (!caja || typeof MutationObserver !== "function") return;
+    const FR = {
+      es: ["¿Cuánto se queda tu banco? Lo miro.", "Contando lo que te cobran por tarjeta.", "Buscando la letra pequeña del banco.", "Ni coach ni cripto bro. Tus números.", "Comparando con otros bancos y apps.", "¿Te cobran de más por cada café?", "Sumando comisiones. Sin anestesia.", "Ya casi. Agárrate."],
+      ca: ["Quant es queda el teu banc? Ho miro.", "Comptant el que et cobren per targeta.", "Buscant la lletra petita del banc.", "Ni coach ni cripto bro. Els teus números.", "Comparant amb altres bancs i apps.", "Et cobren de més per cada cafè?", "Sumant comissions. Sense anestèsia.", "Gairebé. Agafa't."],
+      en: ["How much does your bank keep? Checking.", "Counting what each card costs you.", "Looking for the bank's small print.", "No coach, no crypto bro. Your numbers.", "Comparing with other banks and apps.", "Overcharged for every coffee?", "Adding up fees. No anaesthetic.", "Nearly there. Hold on."],
+    }[LANG];
+    const LENTA = { es: "5 segundos más. Ya casi lo pillo.", ca: "5 segons més. Gairebé ho tinc.", en: "5 more seconds. Nearly got it." }[LANG];
+    if (cargando) cargando.hidden = true;
+    const barra = document.createElement("div"); barra.className = "ext-prog"; barra.setAttribute("role", "progressbar");
+    barra.setAttribute("aria-label", textoCarga || "…"); barra.setAttribute("aria-valuemin", "0"); barra.setAttribute("aria-valuemax", "100");
+    const lleno = document.createElement("span"); barra.appendChild(lleno);
+    const pct = document.createElement("p"); pct.className = "ext-pct"; pct.setAttribute("aria-hidden", "true");
+    const frase = document.createElement("p"); frase.className = "ext-frase"; frase.setAttribute("aria-hidden", "true");
+    caja.append(barra, pct, frase);
+    let v = 0, n = 0, t0 = 0, lenta = false, reloj = null, relojF = null;
+    const decir = (t) => { frase.classList.remove("ext-frase--in"); void frase.offsetWidth; frase.textContent = t; frase.classList.add("ext-frase--in"); };
+    const pintar = () => {
+      lleno.style.transform = "scaleX(" + (v / 100).toFixed(3) + ")"; barra.setAttribute("aria-valuenow", String(Math.round(v))); pct.textContent = Math.round(v) + " %";
+      if (v >= 90 && frase.textContent !== FR[FR.length - 1]) decir(FR[FR.length - 1]);
+    };
+    const empezar = () => {
+      clearInterval(reloj); clearInterval(relojF); v = 0; n = 0; t0 = Date.now(); lenta = false; decir(FR[0]); pintar();
+      reloj = setInterval(() => { v = Math.min(97, v + Math.max(0.05, (97 - v) * 0.012)); pintar(); }, 120);
+      relojF = setInterval(() => {
+        if (v >= 90) return;
+        if (!lenta && Date.now() - t0 > 12000) { lenta = true; decir(LENTA); return; }
+        n = (n + 1) % (FR.length - 1); decir(FR[n]);
+      }, 2400);
+    };
+    const parar = () => { clearInterval(reloj); clearInterval(relojF); v = 100; pintar(); };
+    new MutationObserver(() => (caja.hidden ? parar() : empezar())).observe(caja, { attributes: true, attributeFilter: ["hidden"] });
+  })();
   let actual = null, contrasenas = {};
 
   function show(which) {
