@@ -915,7 +915,7 @@
   }
   // Lo que Feehund no reconoce (lo dice Privacidad): solo el nombre de la empresa, primero lo de más gasto. Nunca importes,
   // fechas, números, transferencias, Bizum ni personas. El servidor lo apunta y busca en internet lo nuevo (una vez para
-  // todos); lo que contesta a tiempo (15 s) ya sale con su sector y no se pregunta. Sin conexión no se manda nada.
+  // todos); lo que contesta a tiempo (30 s) ya sale con su sector y no se pregunta. Sin conexión no se manda nada.
   async function consultarDesconocidos(r) {
     try {
       if (!navigator.onLine) return;
@@ -936,7 +936,7 @@
       const lista = [...nombres].filter((n) => /[A-Z]{3}/.test(n)).slice(0, 60);
       if (!lista.length) return;
       const ctl = typeof AbortController === "function" ? new AbortController() : null;
-      const corte = setTimeout(() => ctl && ctl.abort(), 15000);
+      const corte = setTimeout(() => ctl && ctl.abort(), 30000); // buscar en internet puede tardar: mejor esperar que preguntar lo que se puede saber
       const resp = await fetch(ROOT + "api/ia/desconocidos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nombres: lista }), signal: ctl ? ctl.signal : undefined }).then((x) => x.json()).catch(() => null);
       clearTimeout(corte);
       if (resp && resp.sectores && window.FeehundComercio && window.FeehundComercio.aprender) {
