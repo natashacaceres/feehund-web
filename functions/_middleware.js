@@ -16,7 +16,19 @@ const SIN_RELLENAR = {
   "/en/cancel/gimnasio": "/en/cancel/#bj-gimnasios",
 };
 
+// Aviso de cookies (9 dic 2026): se añade a todas las páginas desde aquí, así no depende de lo que traiga Design.
+// No entra en las páginas con candado (lector de extractos y chat de pago), que no cargan nada de fuera.
+const SIN_AVISO = /^\/(extracto|ca\/extracte|en\/statement|pregunta\/chat|ca\/pregunta\/xat|en\/ask\/chat)(\/|$)/;
+const AVISO = '<script src="/assets/aviso-cookies.js?v=ec5850e2" defer></script>';
+
 export async function onRequest(context) {
+  const res = await ruta(context);
+  const ct = res.headers.get("Content-Type") || "";
+  if (res.status !== 200 || !ct.includes("text/html") || SIN_AVISO.test(new URL(context.request.url).pathname)) return res;
+  return new HTMLRewriter().on("head", { element(e) { e.append(AVISO, { html: true }); } }).transform(res);
+}
+
+async function ruta(context) {
   const url = new URL(context.request.url);
   if (url.hostname === "www.feehund.com" || url.hostname === "feehund-web.pages.dev") {
     url.hostname = "feehund.com";
