@@ -30,7 +30,7 @@
       balance: "Balance", quedaMes: "Te queda al mes", faltaMes: "Te falta al mes", enCuenta: "de media",
       fijosDe100: (x) => "De cada 100 € que ingresas, " + x + " van a pagos fijos.", entroL: "Ingresos", gastasteL: "Gastos", entreL: "Entre tus cuentas", peso: "Lo que más pesó",
       hacer: "Qué hacer ahora", revisar: "Para revisar",
-      cRevN: (n) => "Tienes " + n + " cosas para revisar", cRevB: "Ver en Gastos",
+      cRevN: (n) => "Tienes " + n + " cosas para revisar", cRevB: "Ver en Gastos", subeT: "Te han subido la cuota", subeL: (n, a, b) => n + ", de " + a + " a " + b + " €. A mí tampoco me consultan nunca.",
       cLuzT: (n) => "Comprueba si " + n + " te cobra lo que gastas de verdad", cLuzL: (a, b) => "Unos meses pagas " + a + " y otros " + b + ". Puede que te estén estimando el consumo.",
       cSegT: (n) => "Compara precios antes de que " + n + " se renueve solo", cSegL: (x) => "Te cuesta " + x + " al año.",
       generales: "Consejos generales", gen: [["Paga todas tus suscripciones con la misma tarjeta", "Así no se te escapa ninguna y ves rápido quién te cobra."], ["Mira qué potencia de luz tienes contratada", "Si nunca llegas a usarla entera, bájala y pagarás menos cada mes."], ["Compara precios de tus suscripciones y recibos cada año", "Cambiarte de compañía puede bajar mucho lo que pagas."]],
@@ -67,7 +67,7 @@
       balance: "Balanç", quedaMes: "Et queda al mes", faltaMes: "Et falta al mes", enCuenta: "de mitjana",
       fijosDe100: (x) => "De cada 100 € que ingresses, " + x + " van a pagaments fixos.", entroL: "Ingressos", gastasteL: "Despeses", entreL: "Entre els teus comptes", peso: "El que més va pesar",
       hacer: "Què fer ara", revisar: "Per revisar",
-      cRevN: (n) => "Tens " + n + " coses per revisar", cRevB: "Veure a Despeses",
+      cRevN: (n) => "Tens " + n + " coses per revisar", cRevB: "Veure a Despeses", subeT: "T'han apujat la quota", subeL: (n, a, b) => n + ", de " + a + " a " + b + " €. A mi tampoc em pregunten mai.",
       cLuzT: (n) => "Comprova si " + n + " et cobra el que gastes de debò", cLuzL: (a, b) => "Uns mesos pagues " + a + " i d'altres " + b + ". Potser t'estan estimant el consum.",
       cSegT: (n) => "Compara preus abans que " + n + " es renovi sol", cSegL: (x) => "Et costa " + x + " l'any.",
       generales: "Consells generals", gen: [["Paga totes les subscripcions amb la mateixa targeta", "Així no se t'escapa cap i veus ràpid qui et cobra."], ["Mira quina potència de llum tens contractada", "Si mai arribes a fer-la servir sencera, abaixa-la i pagaràs menys cada mes."], ["Compara preus de les subscripcions i rebuts cada any", "Canviar de companyia pot abaixar molt el que pagues."]],
@@ -104,7 +104,7 @@
       balance: "Balance", quedaMes: "You keep each month", faltaMes: "You are short each month", enCuenta: "on average",
       fijosDe100: (x) => "Out of every 100 € you earn, " + x + " go to fixed payments.", entroL: "Income", gastasteL: "Spending", entreL: "Between your accounts", peso: "What weighed most",
       hacer: "What to do now", revisar: "To check",
-      cRevN: (n) => "You have " + n + " things to check", cRevB: "See in Spending",
+      cRevN: (n) => "You have " + n + " things to check", cRevB: "See in Spending", subeT: "Your fee went up", subeL: (n, a, b) => n + ", from " + a + " to " + b + " €. Nobody ever asks me either.",
       cLuzT: (n) => "Check that " + n + " charges you for what you really use", cLuzL: (a, b) => "Some months you pay " + a + " and others " + b + ". They may be estimating your usage.",
       cSegT: (n) => "Compare prices before " + n + " renews on its own", cSegL: (x) => "It costs you " + x + " a year.",
       generales: "General tips", gen: [["Pay all your subscriptions with the same card", "That way none slips past you and you quickly see who charges you."], ["Check how much electricity power you have contracted", "If you never use all of it, lower it and you will pay less every month."], ["Compare prices on your subscriptions and bills every year", "Switching company can cut what you pay a lot."]],
@@ -283,6 +283,31 @@
     fila1(media, null);
     filas.forEach((f) => fila1(f, f.detalle));
     sec.appendChild(ul); return sec;
+  }
+  // Balance: los meses en cubitos (verde si sobró, rojo si faltó, más intenso cuanto más). Al tocar uno se abren
+  // debajo sus ingresos, sus gastos y lo que quedó; solo uno abierto a la vez (dic 2026)
+  function seccionCubos(media, filas) {
+    const sec = el("section", "r3-blq pg-res pg-mes pg-cubos"); sec.appendChild(el("h2", "r3-h", T.mesAMes));
+    const ul = el("ul", "pg-rk pg-rk--sin"); const m0 = el("li", "pg-mes-media"); if (media.v < 0) m0.classList.add("pg-neg");
+    m0.append(el("span", "pg-nom", media.t), el("span", "pg-val", media.txt)); ul.appendChild(m0); sec.appendChild(ul);
+    const grid = el("div", "pg-cubo-g"), det = el("div", "pg-cubo-d"); det.hidden = true;
+    const mx = Math.max(1, ...filas.map((f) => Math.abs(f.v))), anios = new Set(filas.map((f) => f.k.slice(0, 4))).size > 1;
+    let activo = null;
+    const cerrar = () => { if (activo) activo.setAttribute("aria-expanded", "false"); activo = null; det.hidden = true; det.textContent = ""; };
+    filas.forEach((f) => {
+      const b = el("button", "pg-cubo " + (f.v < 0 ? "pg-cubo--neg" : "pg-cubo--pos")); b.type = "button"; b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-label", f.t + ", " + f.txt);
+      b.style.setProperty("--k", (0.15 + 0.85 * Math.abs(f.v) / mx).toFixed(2));
+      const mes = T.mesL[+f.k.slice(5, 7) - 1];
+      b.append(el("span", "pg-cubo-m", mes.charAt(0).toUpperCase() + mes.slice(1, 3) + (anios ? " " + f.k.slice(2, 4) : "")), el("span", "pg-cubo-v", f.txt));
+      b.addEventListener("click", () => {
+        if (activo === b) { cerrar(); return; }
+        cerrar(); activo = b; b.setAttribute("aria-expanded", "true");
+        det.append(el("h3", "pg-cubo-h", f.t + (f.sub ? " · " + f.sub : "")), f.detalle()); det.hidden = false;
+      });
+      grid.appendChild(b);
+    });
+    sec.append(grid, det); return sec;
   }
   const subMes = (L, n, desde, hasta) => {
     const parte = [];
@@ -504,7 +529,12 @@
     const L = [];
     const vivos = (R.cobros || []).filter((c) => c.estado !== "terminado" && (c.movimientos || []).length >= 3);
     // Para revisar: solo si hay algo de verdad (p < 5, como la cabecera). Con 1 fila, la misma de Gastos. Con más, cuántas hay en Gastos
-    const rev = $("xAcciones") ? [...$("xAcciones").children].filter((li) => !li.classList.contains("pg-consejo")) : [];
+    // «Te subieron el precio» también aquí, arriba del todo (cada subida, una vez); en «Para revisar» de Gastos sigue igual
+    const g2 = (x) => Number(x || 0).toLocaleString(T.loc || "es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const subidas = (((R.grupos || []).find((g) => g.codigo === "subidas") || {}).ids || []).map((id) => (R.cobros || []).find((c) => c.id === id)).filter((c) => c && c.subida);
+    subidas.slice(0, 2).forEach((c) => L.push([T.subeT, T.subeL(c.nombre, g2(c.subida.antes), g2(c.subida.ahora)), [T.cRevB, irARevisar]]));
+    const conSubida = (li) => subidas.some((c) => ((li.querySelector(".r3-ac-l") || {}).textContent || "").indexOf(c.nombre) >= 0);
+    const rev = $("xAcciones") ? [...$("xAcciones").children].filter((li) => !li.classList.contains("pg-consejo") && !(subidas.length && conSubida(li))) : [];
     if (rev.some((li) => +li.dataset.p < 5)) {
       const txt = (li, c) => (li.querySelector(c) || {}).textContent || "";
       if (rev.length === 1) L.push([txt(rev[0], ".r3-ac-t"), txt(rev[0], ".r3-ac-l"), [T.cRevB, irARevisar]]);
@@ -552,10 +582,10 @@
     cabeza(box, queda >= 0 ? T.quedaMes : T.faltaMes, eur(Math.abs(queda)), T.enCuenta, entra > 0 ? T.fijosDe100(eur(pct)) : null, pct < 50);
     perroMeses(box);
     const porMesG = {}; G.lista.forEach((m) => { porMesG[m.k] = m; });
-    box.appendChild(seccionMeses({ t: T.mesNormal, v: queda, txt: firmado(queda) },
+    box.appendChild(seccionCubos({ t: T.mesNormal, v: queda, txt: firmado(queda) },
       I.lista.map((m, n) => {
         const d = m.e - m.s;
-        return { t: nombreMes(m.k) + " " + m.k.slice(0, 4), sub: subMes(I.lista, n, I.desde, I.hasta), v: d, txt: firmado(d), signo: true, detalle: () => {
+        return { k: m.k, t: nombreMes(m.k) + " " + m.k.slice(0, 4), sub: subMes(I.lista, n, I.desde, I.hasta), v: d, txt: firmado(d), signo: true, detalle: () => {
           const box2 = el("div", "pg-des"); const ul = el("ul", "pg-rk pg-rk--sin pg-bal-l");
           const fila2 = (titulo, v, grupos, gasto) => {
             const li = el("li"); li.append(el("span", "pg-nom", titulo), el("span", "pg-val", eur(v))); ul.appendChild(li);
@@ -563,12 +593,7 @@
           };
           fila2(T.entroL, m.e, ingresosDelMes(m.k));
           fila2(T.gastasteL, m.s, gastosDelMes(m.k), true);
-          if (m.trMovs.length) { // lo que moviste entre tus cuentas: se enseña, pero no es ni ingreso ni gasto
-            const li = el("li"); li.append(el("span", "pg-nom", T.entreL), el("span", "pg-val", firmado(m.tr))); ul.appendChild(li);
-            abrible(li, "fila", () => { const det = el("li", "pg-x-d"); const dl = el("ul", "pg-rk pg-rk--sin pg-mes-l");
-              m.trMovs.slice().sort((a, b) => (a.fecha < b.fecha ? -1 : 1)).forEach((t) => { const l2 = el("li"); const nm = el("span", "pg-nom", titulo(limpio(t.concepto).slice(0, 48))); nm.appendChild(el("small", null, fechaL(t.fecha))); l2.append(nm, el("span", "pg-val", firmado(t.importe))); dl.appendChild(l2); });
-              det.appendChild(dl); return det; });
-          }
+          { const li = el("li", "pg-bal-t" + (d < 0 ? " pg-neg" : "")); li.append(el("span", "pg-nom", T.balance), el("span", "pg-val", firmado(d))); ul.appendChild(li); } // lo que quedó ese mes
           box2.appendChild(ul); return box2;
         } };
       })));

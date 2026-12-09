@@ -1567,6 +1567,7 @@ main.art2 p a[href^="http"],main.art2 li a[href^="http"]{text-decoration:underli
 .r3-btn:focus-visible,.r3-mas:focus-visible,.r3-bar:focus-visible,.r3-buena:focus-visible,.r3-link:focus-visible,.r3-compartir:focus-visible,.r3-barra-b:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .r3-mas,.r3-link{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--brand);font:700 16px/1.2 var(--f-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .r3-mas[hidden]{display:none}
+.r3-mas::after,.r3-link:not(.r3-ver)::after{content:" ›";text-decoration:none;display:inline-block;margin-left:4px} /* lo que se toca lleva flechita */
 .r3-bar{display:grid;gap:6px;width:100%;padding:6px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .r3-bar-f{display:flex;justify-content:space-between;gap:var(--s-3);font:600 16px/1.3 var(--f-text)}
 .r3-bar-v{font-weight:700;white-space:nowrap}

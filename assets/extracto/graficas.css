@@ -289,3 +289,23 @@ body.dq-abierta{overflow:hidden}
 .pg-bal-l > li .pg-nom{font-size:17px}
 .pg-wl li.pg-x--abre{cursor:pointer}
 .pg-logo--pag{background:#fff}
+/* Lo que se abre al tocarlo lleva una flechita junto a la cifra; gira al abrirse (dic 2026) */
+.pg-x--abre .pg-val::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(-45deg);transition:transform .18s;vertical-align:2px}
+.pg-x--abre[aria-expanded="true"] .pg-val::after{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.pg-x--abre .pg-val::after{transition:none}}
+/* Balance: los meses en cubitos (dic 2026) */
+.pg-cubo-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (min-width:600px){.pg-cubo-g{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.pg-cubo{--c:#1A6E3F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;border:2px solid transparent;border-radius:16px;background:color-mix(in srgb,var(--c) calc(var(--k) * 38%),#FFF8EC);color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.pg-cubo--neg{--c:#B23A1E}
+.pg-cubo:hover{transform:translateY(-2px)}
+.pg-cubo[aria-expanded="true"]{border-color:var(--ink)}
+.pg-cubo:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pg-cubo-m{font:700 16px/1.1 var(--f-text)}
+.pg-cubo-v{font:800 15px/1.1 var(--f-text);color:color-mix(in srgb,var(--c) 85%,#000);white-space:nowrap}
+.pg-cubo-d{margin-top:14px;padding:14px 16px;border-radius:16px;background:#F3E6CC}
+.pg-cubo-d[hidden]{display:none}
+.pg-cubo-h{margin:0 0 6px;font:800 18px/1.2 var(--f-head)}
+.pg-cubo-d .pg-bal-t{border-top:0;font-weight:800}
+.pg-cubo-d .pg-bal-t .pg-val{color:#1A6E3F}.pg-cubo-d .pg-bal-t.pg-neg .pg-val{color:#B23A1E}
+@media (prefers-reduced-motion:reduce){.pg-cubo{transition:none}.pg-cubo:hover{transform:none}}

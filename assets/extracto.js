@@ -389,7 +389,7 @@
   const TRES = Boolean($("xHacer"));
   const T3 = {
     es: { meses: (n) => (n === 1 ? "1 mes leído" : n + " meses leídos"), calc: (x) => x + " al año", cifraL: "Pagas al mes en cosas que se repiten",
-      fRevisar: "Lo he revisado todo.", fNada: "Nada que reclamar. Lo he mirado dos veces, por si acaso.", fPoco: (n) => "Con " + (n === 1 ? "1 mes" : n + " meses") + " veo poco. Mejor 3 o más.", masMeses: "Añadir más meses",
+      fRevisar: "He desenterrado algún hueso. Te lo enseño abajo.", fNada: "Lo he mirado todo y no hay nada que morder. Qué aburrimiento.", fPoco: (n) => "Con " + (n === 1 ? "1 mes" : n + " meses") + " veo poco. Mejor 3 o más.", masMeses: "Añadir más meses",
       difT: "Suscripción o recibo", dif: "Suscripción: la eliges y te das de baja cuando quieras, como Netflix o el gimnasio. Recibo: luz, agua, teléfono o internet; cambia según lo que gastas.",
       escRecibo: (x, n) => x + " se te escaparon en " + n + (n === 1 ? " recibo más alto de lo normal" : " recibos más altos de lo normal"),
       escDoble: (x, n) => x + " se te escaparon en " + (n === 1 ? "un posible cobro repetido" : n + " posibles cobros repetidos"),
@@ -407,7 +407,7 @@
       comT: (x) => "Comisiones del banco: " + x, comL: "Cobradas en este extracto", comLR: "Puedes pedir que te la devuelvan",
       subT: (x, a) => x + ": " + a + " al mes", subL: "Tu suscripción más cara" },
     ca: { meses: (n) => (n === 1 ? "1 mes llegit" : n + " mesos llegits"), calc: (x) => x + " l'any", cifraL: "Pagues al mes en coses que es repeteixen",
-      fRevisar: "Ho he revisat tot.", fNada: "Res a reclamar. Ho he mirat dues vegades, per si de cas.", fPoco: (n) => "Amb " + (n === 1 ? "1 mes" : n + " mesos") + " veig poc. Millor 3 o més.", masMeses: "Afegir més mesos",
+      fRevisar: "He desenterrat algun os. Te l'ensenyo a sota.", fNada: "Ho he mirat tot i no hi ha res per mossegar. Quin avorriment.", fPoco: (n) => "Amb " + (n === 1 ? "1 mes" : n + " mesos") + " veig poc. Millor 3 o més.", masMeses: "Afegir més mesos",
       difT: "Subscripció o rebut", dif: "Subscripció: la tries i et dones de baixa quan vulguis, com Netflix o el gimnàs. Rebut: llum, aigua, telèfon o internet; canvia segons el que gastes.",
       escRecibo: (x, n) => x + " se t'han escapat en " + n + (n === 1 ? " rebut més alt del normal" : " rebuts més alts del normal"),
       escDoble: (x, n) => x + " se t'han escapat en " + (n === 1 ? "un possible cobrament repetit" : n + " possibles cobraments repetits"),
@@ -425,7 +425,7 @@
       comT: (x) => "Comissions del banc: " + x, comL: "Cobrades en aquest extracte", comLR: "Pots demanar que te la retornin",
       subT: (x, a) => x + ": " + a + " al mes", subL: "La teva subscripció més cara" },
     en: { meses: (n) => (n === 1 ? "1 month read" : n + " months read"), calc: (x) => x + " a year", cifraL: "You pay each month in things that repeat",
-      fRevisar: "I've checked everything.", fNada: "Nothing to claim. I checked twice, just in case.", fPoco: (n) => "With " + (n === 1 ? "1 month" : n + " months") + " I see little. 3 or more is better.", masMeses: "Add more months",
+      fRevisar: "I've dug up a bone or two. It's all below.", fNada: "I've looked at everything and there's nothing to bite. How boring.", fPoco: (n) => "With " + (n === 1 ? "1 month" : n + " months") + " I see little. 3 or more is better.", masMeses: "Add more months",
       difT: "Subscription or bill", dif: "Subscription: you choose it and can cancel any time, like Netflix or the gym. Bill: electricity, water, phone or internet; it changes with what you use.",
       escRecibo: (x, n) => x + " slipped away on " + n + (n === 1 ? " bill higher than usual" : " bills higher than usual"),
       escDoble: (x, n) => x + " slipped away on " + (n === 1 ? "a possible repeat charge" : n + " possible repeat charges"),
