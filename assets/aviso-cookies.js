@@ -23,6 +23,7 @@
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date()); window.gtag('config', ID);
     const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(s);
+    const c = document.createElement('script'); c.async = true; c.src = 'https://cerebro.caceresg-natasha.workers.dev/c.js'; c.setAttribute('data-w', 'feehund'); document.head.appendChild(c);
     document.addEventListener('click', (e) => {
       const a = e.target.closest && e.target.closest('a, button, [role="button"]'); if (!a || a.closest('.fh-ck')) return;
       const txt = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -30,6 +31,7 @@
     }, { capture: true, passive: true });
   }
   function borrar() {
+    try { localStorage.removeItem('cb-v'); sessionStorage.removeItem('cb-s'); } catch (e) {}
     document.cookie.split(';').forEach((c) => { const n = c.split('=')[0].trim(); if (/^_ga/.test(n)) ['', '; domain=.feehund.com', '; domain=' + location.hostname].forEach((d) => { document.cookie = n + '=; Max-Age=0; path=/' + d; }); });
   }
 
