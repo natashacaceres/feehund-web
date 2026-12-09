@@ -25,7 +25,10 @@ export async function onRequest(context) {
   const res = await ruta(context);
   const ct = res.headers.get("Content-Type") || "";
   if (res.status !== 200 || !ct.includes("text/html") || SIN_AVISO.test(new URL(context.request.url).pathname)) return res;
-  return new HTMLRewriter().on("head", { element(e) { e.append(AVISO, { html: true }); } }).transform(res);
+  const rw = new HTMLRewriter().on("head", { element(e) { e.append(AVISO, { html: true }); } });
+  // En inglés y catalán manda el <title> de la página (ya traducido): así un data-title en español de Design no lo pisa.
+  if (/^\/(en|ca)(\/|$)/.test(new URL(context.request.url).pathname)) rw.on("html", { element(e) { e.setAttribute("data-title-fijo", ""); } });
+  return rw.transform(res);
 }
 
 async function ruta(context) {
