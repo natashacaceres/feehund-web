@@ -19,7 +19,7 @@ const SIN_RELLENAR = {
 // Aviso de cookies (9 dic 2026): se añade a todas las páginas desde aquí, así no depende de lo que traiga Design.
 // No entra en las páginas con candado (lector de extractos y chat de pago), que no cargan nada de fuera.
 const SIN_AVISO = /^\/(extracto|ca\/extracte|en\/statement|pregunta\/chat|ca\/pregunta\/xat|en\/ask\/chat)(\/|$)/;
-const AVISO = '<script src="/assets/aviso-cookies.js?v=ec5850e2" defer></script>';
+const AVISO = '<script src="/assets/aviso-cookies.js?v=f51095fa" defer></script>';
 
 export async function onRequest(context) {
   const res = await ruta(context);

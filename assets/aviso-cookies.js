@@ -49,7 +49,7 @@
 .fh-ck button[data-v="si"]{background:var(--brand,#0E5E6F);border-color:var(--brand,#0E5E6F);color:#fff}
 .fh-ck button[data-v="si"]:hover{background:var(--brand-dark,#0A4654)}
 .fh-ck button:focus-visible{outline:3px solid var(--amber,#FFB238);outline-offset:2px}
-@media (min-width:768px){.fh-ck{bottom:24px;padding:22px 24px}.fh-ck .fh-ck-b{justify-content:flex-end}.fh-ck button{flex:0 0 160px}}
+@media (min-width:768px){.fh-ck{bottom:24px;width:min(1180px,calc(100vw - 48px));display:flex;align-items:center;gap:24px;padding:18px 20px 18px 28px}.fh-ck p{margin:0;flex:1 1 auto;max-width:none}.fh-ck .fh-ck-b{flex:0 0 auto}.fh-ck button{flex:0 0 140px}}
 @media (prefers-reduced-motion:reduce){.fh-ck{transition:none}}`;
 
   let caja = null;
