@@ -736,7 +736,7 @@ function iniciarUI(){
   let actualizado = null, hecho = false;
   const putDate = () => {
     if (!actualizado) return;
-    document.querySelectorAll(".fechaTarifas").forEach(el => el.textContent = fecha(actualizado, el.dataset.fl));
+    document.querySelectorAll(".fechaTarifas").forEach(el => { const t = fecha(actualizado, el.dataset.fl); el.textContent = el.hasAttribute("data-sin-ano") ? t.replace(/,? (?:de )?\d{4}$/, "") : t; });
     ["es","ca","en"].forEach(l => {
       const sc = document.getElementById("faq-ld-" + l); if (!sc) return;
       try { const j = JSON.parse(sc.textContent); const t = j.mainEntity[0].acceptedAnswer; t.text = t.text.replace(/(la última revisión es del|l'última revisió és del|the last check was on) [^.]+\./, "$1 " + fecha(actualizado, l) + "."); sc.textContent = JSON.stringify(j); } catch(_) {}

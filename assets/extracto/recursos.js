@@ -5,13 +5,13 @@
 //   ACTUALIZAR_RECURSOS=1 node --test tests/unit/worker-montaje.test.mjs
 // La versión es una huella de todos los archivos de las listas: cambia en cuanto cambia cualquiera de ellos.
 globalThis.RECURSOS_EXTRACTO = {
-  version: 'aea38a20e443',
+  version: 'f63fe599dfcb',
   // Página, fuentes, motor, núcleo, lectores y textos: se guardan al instalar.
   PAGINA: [
     '/extracto/',
     '/extracto/dev/',
-    '/assets/app.css?v=20261209120000',
-    '/assets/app.js?v=20261202100000',
+    '/assets/app.css?v=20261210180000',
+    '/assets/app.js?v=20261210180000',
     '/assets/atras.js?v=20261201213125',
     '/assets/bancos-guia.js?v=20261201213125',
     '/assets/brand/apple-touch-icon.png?v=202611111722',
