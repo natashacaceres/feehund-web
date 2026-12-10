@@ -15,6 +15,11 @@ Feehund no es un banco ni un comparador que cobre por contratar. El extracto se 
 - [Mi datáfono](https://feehund.com/datafono/): calculadora independiente de las comisiones del datáfono (TPV) por cada cobro con tarjeta.
 - [Cómo se calcula](https://feehund.com/metodologia/): método y fuentes de las tarifas.
 
+## Sobre Feehund
+
+- [Por qué existe Feehund](https://feehund.com/por-que-existe/): ningún banco ni proveedor de pagos le paga ni por aparecer ni por salir recomendado, tú eliges qué subes y ver qué pagas es gratis.
+- [Cómo gana dinero](https://feehund.com/como-gana-dinero/): qué es gratis y cuándo cobra, con pago único.
+
 ## La Letra Pequeña (blog)
 
 - [¿Va a ser más fácil darse de baja?](https://feehund.com/blog/baja-mas-facil/): la propuesta europea para darse de baja por internet, qué cambia y desde cuándo.
