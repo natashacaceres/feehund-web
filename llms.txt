@@ -7,8 +7,8 @@ Feehund no es un banco ni un comparador que cobre por contratar. El extracto se 
 ## Particulares
 
 - [Mi banco: qué pagas cada mes](https://feehund.com/extracto/): lector del extracto del banco (PDF, Excel, CSV o foto) que lo lee en el navegador y, si hace falta, en un servidor, sin guardar datos.
-- [Dar de baja](https://feehund.com/baja/): cómo darse de baja de 186 empresas en España (telefonía, streaming, gimnasios, seguros, alarmas, apps y más), con los pasos, el plazo de aviso, la permanencia y la fecha de revisión. Cada ficha se comprueba con la web oficial de la empresa.
-- [Pregunta a Feehund](https://feehund.com/pregunta/): chat de pago que contesta preguntas sobre los propios extractos de la persona o sobre lo que le cobra el datáfono a su negocio.
+- [Dar de baja](https://feehund.com/baja/): cómo darse de baja de 187 empresas en España (telefonía, streaming, gimnasios, seguros, alarmas, apps y más), con los pasos, el plazo de aviso, la permanencia y la fecha de revisión. Cada ficha se comprueba con la web oficial de la empresa. Con las que aceptan la baja por correo electrónico, Feehund puede enviarla por correo certificado: 3,99 € la primera y 2,99 € cada una de las siguientes de la misma compra (IVA incluido).
+- [Pregunta a Feehund](https://feehund.com/pregunta/): chat con IA que contesta preguntas sobre los propios extractos de la persona o sobre lo que le cobra el datáfono a su negocio. La primera pregunta es gratis. Después, pago único sin suscripción: particulares 0,99 € por 7 días o 2,99 € por 3 meses (IVA incluido); negocios 4,99 € por 1 mes o 9,99 € por 3 meses (más IVA).
 
 ## Comercios y autónomos
 
@@ -19,6 +19,7 @@ Feehund no es un banco ni un comparador que cobre por contratar. El extracto se 
 
 - [Por qué existe Feehund](https://feehund.com/por-que-existe/): ningún banco ni proveedor de pagos le paga ni por aparecer ni por salir recomendado, tú eliges qué subes y ver qué pagas es gratis.
 - [Cómo gana dinero](https://feehund.com/como-gana-dinero/): qué es gratis y cuándo cobra, con pago único.
+- [Condiciones](https://feehund.com/condiciones/): precios y condiciones de Pregunta a Feehund y del envío de bajas.
 
 ## La Letra Pequeña (blog)
 

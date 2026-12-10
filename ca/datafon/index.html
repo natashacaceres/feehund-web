@@ -261,63 +261,13 @@
       </div>
     </div>
     <div class="r-baja" id="rBaja" hidden><a class="btn" id="rBajaA" href="../baixa/enviar/"><span data-l="es">Te damos de baja de</span><span data-l="ca">Et donem de baixa de</span><span data-l="en">We cancel with</span><span id="rBajaProv">el teu banc</span><span data-l="en">for you</span></a></div>
-    <section class="pay" id="pay" hidden>
-      <h2><span data-l="es">A quién cambiarte</span><span data-l="ca">A qui canviar-te</span><span data-l="en">Who to switch to</span></h2>
-      <p class="pay-line" id="payLine"></p>
-      <p class="iva"><span data-l="es">IVA incluido · pago único</span><span data-l="ca">IVA inclòs · pagament únic</span><span data-l="en">VAT included · one-off payment</span></p>
-      <ul class="incl">
-        <li><span data-l="es">El banco o la empresa de datáfonos y el plan exactos, y 2 alternativas</span><span data-l="ca">El banc o l'empresa de datàfons i el pla exactes, i 2 alternatives</span><span data-l="en">The exact bank or card machine company and plan, plus 2 alternatives</span></li>
-        <li><span data-l="es">Cuándo salir según tu permanencia</span><span data-l="ca">Quan sortir segons la permanència</span><span data-l="en">When to leave, given your minimum term</span></li>
-        <li><span data-l="es">Qué pedir a tu banco para negociar</span><span data-l="ca">Què demanar al teu banc per negociar</span><span data-l="en">What to ask your bank for when negotiating</span></li>
-        <li><span data-l="es">Pasos para cambiar</span><span data-l="ca">Passos per canviar</span><span data-l="en">Steps to switch</span></li>
-      </ul>
-      <p class="guarantee"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l4.5 4.5L19.5 7"/></svg><span><span data-l="es">Lo pagas tú, no un banco. Ningún banco paga por aparecer en el informe.</span><span data-l="ca">Ho pagues tu, no un banc. Cap banc paga per aparèixer a l'informe.</span><span data-l="en">You pay for it, not a bank. No bank pays to appear in the report.</span></span></p>
-      <label class="consent"><input type="checkbox" id="payOk" required> <span><span data-l="es">Acepto que el informe se entrega al momento y que, por eso, pierdo el derecho de desistimiento.</span><span data-l="ca">Accepto que l'informe s'entrega al moment i que, per això, perdo el dret de desistiment.</span><span data-l="en">I accept that the report is delivered immediately and that I therefore lose the right of withdrawal.</span> <a href="../../ca/condicions/"><span data-l="es">Condiciones</span><span data-l="ca">Condicions</span><span data-l="en">Terms</span></a></span></label>
-      <!-- Configuración del pago: objeto PAGO al principio de assets/calculadora.js -->
-      <button type="button" class="btn btn--gold pay-btn" id="payBtn" disabled><span data-l="es">Ver mi recomendación · 4 €</span><span data-l="ca">Veure la meva recomanació · 4 €</span><span data-l="en">See my recommendation · 4 €</span></button>
-      <p class="pay-soon" id="paySoon" hidden><span data-l="es">Disponible muy pronto</span><span data-l="ca">Disponible molt aviat</span><span data-l="en">Available very soon</span></p>
-      <p class="human"><span data-l="es">¿Prefieres que una persona revise tu factura?</span><span data-l="ca">Prefereixes que una persona revisi la teva factura?</span><span data-l="en">Would you rather have a person review your invoice?</span><br><a href="#contacto" id="ctaBtn"><span data-l="es">Análisis personalizado con presupuesto cerrado →</span><span data-l="ca">Anàlisi personalitzada amb pressupost tancat →</span><span data-l="en">Personalised analysis with a fixed quote →</span></a></p>
-    </section>
-    <section class="informe" id="informe" hidden>
-      <h2><span data-l="es">Tu recomendación</span><span data-l="ca">La teva recomanació</span><span data-l="en">Your recommendation</span></h2>
-      <div id="iBody">
-        <p class="big" id="iPlan"></p>
-        <p class="save" id="iSave"></p>
-        <h3><span data-l="es">Alternativas</span><span data-l="ca">Alternatives</span><span data-l="en">Alternatives</span></h3>
-        <ul id="iAlts"></ul>
-        <h3><span data-l="es">Cuándo salir</span><span data-l="ca">Quan sortir</span><span data-l="en">When to leave</span></h3>
-        <p class="when" id="iWhen"></p>
-        <h3><span data-l="es">Qué pedir a tu banco</span><span data-l="ca">Què demanar al teu banc</span><span data-l="en">What to ask your bank</span></h3>
-        <p class="when" id="iBank"></p>
-        <h3><span data-l="es">Pasos para cambiar</span><span data-l="ca">Passos per canviar</span><span data-l="en">Steps to switch</span></h3>
-        <ol id="iSteps"></ol>
-        <button type="button" class="btn btn--gold i-print" id="iPrint"><span data-l="es">Imprimir o guardar en PDF</span><span data-l="ca">Imprimir o desar en PDF</span><span data-l="en">Print or save as PDF</span></button>
-      </div>
-      <p class="when" id="iMissing" hidden><img class="perro perro--err" src="../../assets/brand/feehund-logo.png?v=202611111722" alt="Feehund" width="2241" height="680" loading="lazy" decoding="async"><span data-l="es">No se encontraron tus respuestas en este navegador. Escribe a <a href="mailto:hola@feehund.com">hola@feehund.com</a> con el recibo de pago y se te enviará el informe.</span><span data-l="ca">No s'han trobat les teves respostes en aquest navegador. Escriu a <a href="mailto:hola@feehund.com">hola@feehund.com</a> amb el rebut de pagament i se t'enviarà l'informe.</span><span data-l="en">Your answers were not found in this browser. Write to <a href="mailto:hola@feehund.com">hola@feehund.com</a> with your payment receipt and the report will be sent to you.</span></p>
-    </section>
+    <section class="pay" id="pay" hidden><p class="pay-line" id="payLine"></p><input type="checkbox" id="payOk" hidden><button type="button" class="pay-btn" id="payBtn" hidden disabled></button><p id="paySoon" hidden></p><a href="#contacto" id="ctaBtn" hidden></a></section>
+    <section class="informe" id="informe" hidden><div id="iBody"><p id="iPlan"></p><p id="iSave"></p><ul id="iAlts"></ul><p id="iWhen"></p><p id="iBank"></p><ol id="iSteps"></ol><button type="button" id="iPrint" hidden></button></div><p id="iMissing" hidden></p></section>
   </div>
   </div>
   </div>
 
-  <section class="col contact" id="contacto" hidden>
-    <div class="contact-in">
-      <h2><span data-l="es">Análisis personalizado</span><span data-l="ca">Anàlisi personalitzada</span><span data-l="en">Personalised analysis</span></h2>
-      <p class="contact-lead"><span data-l="es">Deja tus datos y recibirás el presupuesto.</span><span data-l="ca">Deixa les teves dades i rebràs el pressupost.</span><span data-l="en">Leave your details to receive the quote.</span></p>
-      <form class="obs-visit-form" method="POST" action="https://formsubmit.co/hola@feehund.com" data-ajax-form="">
-        <input type="hidden" name="_subject" value="Análisis de datáfono">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="text" name="_honey" class="obs-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="obs-vf"><label for="ct-n"><span data-l="es">Tu nombre</span><span data-l="ca">El teu nom</span><span data-l="en">Your name</span></label><input id="ct-n" name="Nombre" type="text" autocomplete="name" required></div>
-        <div class="obs-vf"><label for="ct-c"><span data-l="es">Teléfono o correo</span><span data-l="ca">Telèfon o correu</span><span data-l="en">Phone or email</span></label><input id="ct-c" name="Teléfono o correo" type="text" autocomplete="email" required></div>
-        <div class="obs-vf"><label for="ct-m"><span data-l="es">Mensaje (opcional)</span><span data-l="ca">Missatge (opcional)</span><span data-l="en">Message (optional)</span></label><textarea id="ct-m" name="Mensaje" rows="3"></textarea></div>
-        <label class="obs-consent"><input type="checkbox" name="Consentimiento" value="Sí" required> <span><span data-l="es">Acepto que me contacten para enviarme el presupuesto.</span><span data-l="ca">Accepto que em contactin per enviar-me el pressupost.</span><span data-l="en">I agree to be contacted to receive the quote.</span> <a href="../../ca/privacitat/"><span data-l="es">Política de privacidad</span><span data-l="ca">Política de privacitat</span><span data-l="en">Privacy Policy</span></a></span></label>
-        <button class="btn btn--gold obs-visit-btn" type="submit"><span data-l="es">Enviar</span><span data-l="ca">Enviar</span><span data-l="en">Send</span></button>
-        <p class="obs-visit-err" role="alert" hidden><span data-l="es">No se ha podido enviar. Inténtalo de nuevo en unos minutos.</span><span data-l="ca">No s'ha pogut enviar. Torna-ho a provar d'aquí a uns minuts.</span><span data-l="en">The request could not be sent. Please try again in a few minutes.</span></p>
-      </form>
-      <p class="obs-visit-ok" role="status" tabindex="-1" hidden><span data-l="es">Gracias. Recibirás respuesta en los próximos días.</span><span data-l="ca">Gràcies. Rebràs resposta els propers dies.</span><span data-l="en">Thank you. A reply will follow in the next few days.</span></p>
-    </div>
-  </section>
+  <section class="col contact" id="contacto" hidden></section>
 
 </div>
 </main>
